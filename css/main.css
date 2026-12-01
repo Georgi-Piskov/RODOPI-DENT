@@ -5875,3 +5875,289 @@ button {
   color: var(--color-gray-500);
   padding: var(--spacing-4);
 }
+
+/* ================================================
+   Европейски проекти (публичност по Стратегическия план 2023-2027)
+   Емблемата на ЕС и текстът до нея следват Приложение II към
+   Регламент за изпълнение (ЕС) 2022/129: не се променят, текстът е с
+   разрешен шрифт (Ubuntu/Arial/Tahoma/Verdana), без курсив/подчертаване,
+   цвят Reflex Blue #003399 върху бял фон; емблемата е не по-малка
+   от останалите лога.
+   ================================================ */
+
+.eu-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+}
+
+.eu-mark__emblem {
+  display: block;
+  width: 150px;
+  height: 100px;
+  flex: none;
+}
+
+.eu-mark__text {
+  font-family: 'Ubuntu', Arial, Tahoma, Verdana, sans-serif;
+  font-weight: 500;
+  font-style: normal;
+  text-decoration: none;
+  font-size: 22px;
+  line-height: 1.25;
+  color: #003399;
+  white-space: nowrap;
+}
+
+.eu-mark--sm { gap: 10px; }
+.eu-mark--sm .eu-mark__emblem { width: 81px; height: 54px; }
+.eu-mark--sm .eu-mark__text { font-size: 14px; }
+
+/* Лента на началната страница */
+.eu-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-6);
+  margin-top: var(--spacing-8);
+  padding: var(--spacing-5) var(--spacing-6);
+  background: #ffffff;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  color: var(--color-gray-700);
+  text-decoration: none;
+  transition: box-shadow var(--transition-normal), border-color var(--transition-normal);
+}
+
+.eu-strip:hover {
+  color: var(--color-gray-700);
+  border-color: #003399;
+  box-shadow: var(--shadow-lg);
+}
+
+.eu-strip__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+.eu-strip__body strong {
+  color: var(--color-gray-800);
+  font-size: var(--font-size-base);
+}
+
+.eu-strip__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+}
+
+/* Страница „Европейски проекти“ */
+.page--eu {
+  max-width: 960px;
+}
+
+.eu-hero {
+  background: #ffffff;
+  border: 1px solid var(--color-gray-200);
+  border-top: 4px solid #003399;
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-md);
+  padding: var(--spacing-10) var(--spacing-8);
+  text-align: center;
+}
+
+.eu-hero__logos {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing-6);
+}
+
+.eu-hero__sp {
+  justify-self: center;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+}
+
+.eu-hero__flag {
+  display: block;
+  width: 150px;
+  height: 90px;
+  flex: none;
+  border: 1px solid var(--color-gray-300);
+}
+
+.eu-hero__fund {
+  margin: var(--spacing-8) 0 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-gray-700);
+}
+
+.eu-hero__title {
+  margin: var(--spacing-5) auto 0;
+  max-width: 22ch;
+  font-size: clamp(1.6rem, 4.2vw, 2.4rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--color-gray-900);
+}
+
+.eu-hero__role {
+  margin: var(--spacing-5) auto 0;
+  max-width: 68ch;
+  font-size: var(--font-size-lg);
+  line-height: 1.6;
+  color: var(--color-gray-600);
+}
+
+.eu-section {
+  margin-top: var(--spacing-10);
+}
+
+.eu-eyebrow {
+  display: inline-block;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  margin-bottom: var(--spacing-2);
+}
+
+.eu-section__title {
+  margin: 0 0 var(--spacing-5);
+  font-size: var(--font-size-2xl);
+  color: var(--color-gray-900);
+}
+
+.eu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-6);
+}
+
+.eu-card {
+  background: #ffffff;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  padding: var(--spacing-6);
+}
+
+.eu-card h3 {
+  margin: 0 0 var(--spacing-3);
+  font-size: var(--font-size-lg);
+  color: var(--color-gray-900);
+}
+
+.eu-card p,
+.eu-card li {
+  color: var(--color-gray-600);
+  line-height: 1.6;
+}
+
+.eu-card p { margin: 0; }
+
+.eu-card ul {
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+.eu-card li + li { margin-top: var(--spacing-2); }
+
+.eu-facts {
+  margin: 0;
+  background: #ffffff;
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.eu-facts__row {
+  display: grid;
+  grid-template-columns: minmax(180px, 30%) 1fr;
+  gap: var(--spacing-4);
+  padding: var(--spacing-4) var(--spacing-6);
+}
+
+.eu-facts__row + .eu-facts__row {
+  border-top: 1px solid var(--color-gray-100);
+}
+
+.eu-facts dt {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-gray-500);
+}
+
+.eu-facts dd {
+  margin: 0;
+  color: var(--color-gray-800);
+  overflow-wrap: anywhere;
+}
+
+.eu-facts__row--total {
+  background: var(--color-gray-50);
+}
+
+.eu-facts__row--total dd {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--color-gray-900);
+}
+
+@media (max-width: 900px) {
+  .eu-hero__logos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--spacing-5) var(--spacing-8);
+  }
+}
+
+@media (max-width: 640px) {
+  .eu-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-4);
+    padding: var(--spacing-5);
+  }
+
+  .eu-hero {
+    padding: var(--spacing-6) var(--spacing-4);
+  }
+
+  .eu-hero__logos {
+    flex-direction: column;
+    gap: var(--spacing-5);
+  }
+
+  .eu-mark__emblem { width: 120px; height: 80px; }
+  .eu-mark__text { font-size: 18px; }
+  .eu-hero__sp { max-width: 300px; }
+  .eu-hero__flag { width: 120px; height: 72px; }
+  .eu-hero__fund { font-size: var(--font-size-xs); }
+  .eu-hero__role { font-size: var(--font-size-base); }
+
+  .eu-grid { grid-template-columns: 1fr; }
+
+  .eu-facts__row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+    padding: var(--spacing-3) var(--spacing-4);
+  }
+}

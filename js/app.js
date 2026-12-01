@@ -59,6 +59,7 @@ const App = {
     Router.register('/', () => this.renderHome());
     Router.register('/about', () => this.renderAbout());
     Router.register('/booking', () => this.renderBooking());
+    Router.register('/eu-projects', () => this.renderEuProjects());
     
     // Admin routes
     Router.register('/admin', () => this.renderAdminLogin());
@@ -141,6 +142,14 @@ const App = {
    */
   renderAbout() {
     Router.render('page-about');
+  },
+
+  /**
+   * Render EU projects page (публичност по Стратегическия план 2023-2027)
+   */
+  renderEuProjects() {
+    Router.render('page-eu-projects');
+    window.scrollTo(0, 0);
   },
 
   /**
