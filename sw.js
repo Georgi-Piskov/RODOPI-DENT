@@ -1,5 +1,5 @@
 // Service Worker for Rodopi Dent PWA
-const CACHE_VERSION = 'v3.22.0';
+const CACHE_VERSION = 'v3.23.0';
 const CACHE_NAME = `rodopi-dent-${CACHE_VERSION}`;
 
 // Files to cache for offline use
@@ -14,7 +14,10 @@ const STATIC_ASSETS = [
   './js/auth.js',
   './js/app.js',
   './manifest.json',
-  './assets/icons/favicon.svg'
+  './assets/icons/favicon.svg',
+  './assets/eu/eu-emblem.svg',
+  './assets/eu/bg-flag.svg',
+  './assets/eu/strategic-plan-2023-2027.png'
 ];
 
 // Install event - cache static assets

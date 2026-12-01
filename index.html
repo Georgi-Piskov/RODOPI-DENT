@@ -50,10 +50,10 @@
   <!-- Google Fonts - Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Ubuntu:wght@500&display=swap" rel="stylesheet">
   
   <!-- Styles -->
-  <link rel="stylesheet" href="css/main.css?v=3.21.0">
+  <link rel="stylesheet" href="css/main.css?v=3.23.0">
   
   <!-- Schema.org Structured Data - Local Business -->
   <script type="application/ld+json">
@@ -179,6 +179,7 @@
           <a href="#/" class="nav-link">Начало</a>
           <a href="#/about" class="nav-link">За нас</a>
           <a href="#/booking" class="nav-link">Запази час</a>
+          <a href="#/eu-projects" class="nav-link">Европейски проекти</a>
           <a href="#/admin" class="nav-link nav-link--admin">Вход</a>
         </nav>
         <button id="menu-toggle" class="header__menu-btn" aria-label="Меню">
@@ -196,6 +197,7 @@
         <a href="#/" class="nav-link">Начало</a>
         <a href="#/about" class="nav-link">За нас</a>
         <a href="#/booking" class="nav-link">Запази час</a>
+        <a href="#/eu-projects" class="nav-link">Европейски проекти</a>
         <a href="#/admin" class="nav-link">Вход</a>
       </nav>
     </div>
@@ -249,6 +251,13 @@
             <p>Събота и Неделя: Почивни дни</p>
           </section>
           
+          <section>
+            <h2>Европейски проекти</h2>
+            <p><strong>Съфинансирано от Европейския съюз.</strong> Европейски земеделски фонд за развитие на селските райони.</p>
+            <p>"РОДОПИ ДЕНТ - АИПППДМ" ЕООД изпълнява проект „Закупуване и инсталиране на ново оборудване в РОДОПИ ДЕНТ- АИПППДМ ЕООД“ по Интервенция II.Г.3 „Инвестиции за неселскостопански дейности в селските райони“ от Стратегическия план за развитие на земеделието и селските райони на Република България за периода 2023-2027 г. Договор за БФП № 21/Г.3/03/004473-C01. Обща стойност на проекта: 52 938.49 евро.</p>
+            <p><a href="#/eu-projects">Научете повече за проекта</a></p>
+          </section>
+
           <p><a href="tel:0876442777">Обадете се сега</a> или използвайте нашата онлайн система за запазване на час!</p>
         </article>
       </noscript>
@@ -296,6 +305,81 @@
           <p>087 644 2777</p>
         </div>
       </section>
+
+      <!-- EU funding notice (публичност по Стратегическия план 2023-2027) -->
+      <a href="#/eu-projects" class="eu-strip" aria-label="Европейски проекти – съфинансирано от Европейския съюз">
+        <span class="eu-mark eu-mark--sm">
+          <img src="assets/eu/eu-emblem.svg" alt="Емблема на Европейския съюз" width="81" height="54" class="eu-mark__emblem">
+          <span class="eu-mark__text">Съфинансирано от<br>Европейския съюз</span>
+        </span>
+        <span class="eu-strip__body">
+          <strong>Европейски земеделски фонд за развитие на селските райони</strong>
+          <span>Проект „Закупуване и инсталиране на ново оборудване“ по Стратегическия план 2023-2027 г.</span>
+        </span>
+        <span class="eu-strip__more">Научете повече
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+    </div>
+  </template>
+
+  <!-- EU Projects Page Template -->
+  <template id="page-eu-projects">
+    <div class="page page--eu">
+
+      <!-- Блок за публичност: емблема на ЕС + пояснение за ролята му, национално знаме, име на фонда, описание на дейността -->
+      <section class="eu-hero" aria-label="Финансова подкрепа от Европейския съюз">
+        <div class="eu-hero__logos">
+          <span class="eu-mark">
+            <img src="assets/eu/eu-emblem.svg" alt="Емблема на Европейския съюз" width="150" height="100" class="eu-mark__emblem">
+            <span class="eu-mark__text">Съфинансирано от<br>Европейския съюз</span>
+          </span>
+          <img src="assets/eu/strategic-plan-2023-2027.png" alt="Стратегически план 2023-2027 за развитие на земеделието и селските райони" width="497" height="60" class="eu-hero__sp">
+          <img src="assets/eu/bg-flag.svg" alt="Национално знаме на Република България" width="150" height="90" class="eu-hero__flag">
+        </div>
+
+        <p class="eu-hero__fund">Европейски земеделски фонд за развитие на селските райони</p>
+
+        <h1 class="eu-hero__title">Закупуване и инсталиране на ново оборудване в РОДОПИ ДЕНТ- АИПППДМ ЕООД</h1>
+
+        <p class="eu-hero__role">Проектът се осъществява с финансовата подкрепа на Европейския съюз чрез Европейския земеделски фонд за развитие на селските райони, по Интервенция II.Г.3 „Инвестиции за неселскостопански дейности в селските райони“ от Стратегическия план за развитие на земеделието и селските райони на Република България за периода 2023-2027 г.</p>
+      </section>
+
+      <section class="eu-section">
+        <span class="eu-eyebrow">Европейски проекти</span>
+        <h2 class="eu-section__title">За проекта</h2>
+        <div class="eu-grid">
+          <div class="eu-card">
+            <h3>Цел на проекта</h3>
+            <p>Повишаване на качеството и разширяване на денталните услуги, които практиката предлага на жителите на Смолян и региона, чрез закупуване и инсталиране на ново оборудване.</p>
+          </div>
+          <div class="eu-card">
+            <h3>Очаквани резултати</h3>
+            <ul>
+              <li>закупено, доставено и въведено в експлоатация ново оборудване в денталната практика;</li>
+              <li>по-съвременна диагностика и лечение и по-добри условия за пациентите;</li>
+              <li>по-добър достъп до качествени дентални услуги в региона.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="eu-section">
+        <h2 class="eu-section__title">Данни за проекта</h2>
+        <dl class="eu-facts">
+          <div class="eu-facts__row"><dt>Бенефициент</dt><dd>"РОДОПИ ДЕНТ - АИПППДМ" ЕООД, ЕИК 205224730</dd></div>
+          <div class="eu-facts__row"><dt>Проект</dt><dd>Закупуване и инсталиране на ново оборудване в РОДОПИ ДЕНТ- АИПППДМ ЕООД</dd></div>
+          <div class="eu-facts__row"><dt>Програма</dt><dd>Стратегически план за развитие на земеделието и селските райони за периода 2023-2027 г.</dd></div>
+          <div class="eu-facts__row"><dt>Интервенция</dt><dd>II.Г.3 „Инвестиции за неселскостопански дейности в селските райони“</dd></div>
+          <div class="eu-facts__row"><dt>Фонд</dt><dd>Европейски земеделски фонд за развитие на селските райони</dd></div>
+          <div class="eu-facts__row"><dt>Договор за БФП №</dt><dd>21/Г.3/03/004473-C01</dd></div>
+          <div class="eu-facts__row"><dt>УРН</dt><dd>803791</dd></div>
+          <div class="eu-facts__row"><dt>Проект № в ИСАК</dt><dd>21/Г.3/03/004473</dd></div>
+          <div class="eu-facts__row"><dt>Проект № в СЕУ на ДФЗ</dt><dd>280525/803791/120061/97143</dd></div>
+          <div class="eu-facts__row eu-facts__row--total"><dt>Обща стойност на проекта</dt><dd>52 938.49 евро</dd></div>
+        </dl>
+      </section>
+
     </div>
   </template>
 
@@ -628,7 +712,7 @@
   <script src="js/router.js?v=3.8"></script>
   <script src="js/auth.js?v=3.22.0"></script>
   <script src="js/calendar.js?v=3.20.0"></script>
-  <script src="js/app.js?v=3.21.0"></script>
+  <script src="js/app.js?v=3.23.0"></script>
   
   <!-- Register Service Worker -->
   <script>
