@@ -193,7 +193,7 @@ function createFinanceSheet(ss) {
   
   // Валидация за category
   const categoryRule = SpreadsheetApp.newDataValidation()
-    .requireValueInList(['nhif', 'private', 'materials', 'lab', 'utilities', 'rent', 'salary', 'other'])
+    .requireValueInList(['nhif', 'private', 'materials', 'lab', 'utilities', 'rent', 'salary', 'training', 'other'])
     .build();
   sheet.getRange('G2:G1000').setDataValidation(categoryRule);
   

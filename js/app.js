@@ -889,6 +889,7 @@ const App = {
       utilities: '💡 Комунални',
       rent: '🏢 Наем',
       salary: '👤 Заплати',
+      training: '🎓 Обучения',
       other: '📦 Други'
     };
     
@@ -1075,6 +1076,7 @@ const App = {
       <option value="utilities" ${record.category === 'utilities' ? 'selected' : ''}>💡 Комунални</option>
       <option value="rent" ${record.category === 'rent' ? 'selected' : ''}>🏢 Наем</option>
       <option value="salary" ${record.category === 'salary' ? 'selected' : ''}>👤 Заплати</option>
+      <option value="training" ${record.category === 'training' ? 'selected' : ''}>🎓 Обучения</option>
       <option value="other" ${record.category === 'other' ? 'selected' : ''}>📦 Други</option>
     `;
     
@@ -1826,6 +1828,7 @@ const App = {
                 <option value="utilities">💡 Комунални</option>
                 <option value="rent">🏢 Наем</option>
                 <option value="salary">👤 Заплати</option>
+                <option value="training">🎓 Обучения</option>
                 <option value="other">📦 Друго</option>
               </select>
             </div>
@@ -3173,6 +3176,7 @@ const App = {
       utilities: '💡',
       rent: '🏢',
       salary: '👤',
+      training: '🎓',
       other: '📦'
     };
     return icons[category] || '';
