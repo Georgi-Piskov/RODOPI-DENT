@@ -557,8 +557,8 @@ const App = {
    */
   setupDashboardListeners() {
     // Period buttons - with inline style updates
-    const activeStyle = 'padding:16px 28px;font-size:16px;font-weight:600;border-radius:16px;border:2px solid #1d4ed8;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:white;cursor:pointer;box-shadow:0 6px 20px rgba(37,99,235,0.4);';
-    const inactiveStyle = 'padding:16px 28px;font-size:16px;font-weight:600;border-radius:16px;border:2px solid #e2e8f0;background:white;color:#475569;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.06);';
+    const activeStyle = 'padding:16px 28px;font-size:16px;font-weight:600;border-radius:16px;border:2px solid #0B5653;background:linear-gradient(135deg,#16837A,#0B5653);color:white;cursor:pointer;box-shadow:0 6px 20px rgba(14, 107, 102,0.4);';
+    const inactiveStyle = 'padding:16px 28px;font-size:16px;font-weight:600;border-radius:16px;border:2px solid #DFE6E4;background:white;color:#465451;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.06);';
     
     document.querySelectorAll('.period-btn').forEach(btn => {
       btn.addEventListener('click', async (e) => {
@@ -768,7 +768,7 @@ const App = {
         // Update title
         const titleEl = document.getElementById('records-title');
         if (titleEl) {
-          titleEl.innerHTML = `💸 Само разходи за периода (${expenseRecords.length} записа) — Общо: <strong style="color:#ef4444">${totalExpense.toFixed(2)} €</strong>`;
+          titleEl.innerHTML = `💸 Само разходи за периода (${expenseRecords.length} записа) — Общо: <strong style="color:#D64545">${totalExpense.toFixed(2)} €</strong>`;
         }
         
         // Update stats
@@ -966,7 +966,7 @@ const App = {
             <button type="button" class="btn btn--icon edit-record-btn" data-index="${index}" title="Редактирай">
               ✏️
             </button>
-            <button type="button" class="btn btn--icon delete-record-btn" data-index="${index}" data-id="${r.id}" title="Изтрий" style="color:#ef4444">
+            <button type="button" class="btn btn--icon delete-record-btn" data-index="${index}" data-id="${r.id}" title="Изтрий" style="color:#D64545">
               🗑️
             </button>
           </td>
@@ -1636,7 +1636,7 @@ const App = {
             <div id="admin-calendar" class="admin-calendar"></div>
             
             <!-- Patients with outstanding debt panel -->
-            <div id="debt-panel" style="margin-top:16px;background:#fef3c7;border:2px solid #f59e0b;border-radius:10px;padding:12px;">
+            <div id="debt-panel" style="margin-top:16px;background:#FBF0D9;border:2px solid #D98A1C;border-radius:10px;padding:12px;">
               <h4 style="margin:0 0 10px 0;font-size:14px;color:#92400e;display:flex;align-items:center;gap:6px;">
                 💳 Пациенти с дължими суми
               </h4>
@@ -1667,14 +1667,14 @@ const App = {
             
             <!-- Search by patient name -->
             <div style="margin-bottom:10px;">
-              <input type="text" id="finance-search-input" placeholder="🔍 Търси по име на пациент..." style="width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:6px;font-size:13px;">
+              <input type="text" id="finance-search-input" placeholder="🔍 Търси по име на пациент..." style="width:100%;padding:8px 12px;border:1px solid #DFE6E4;border-radius:6px;font-size:13px;">
             </div>
             
             <!-- Filter buttons -->
             <div style="display:flex;gap:4px;margin-bottom:10px;">
-              <button type="button" class="finance-filter-btn active" data-filter="all" style="flex:1;padding:6px 8px;background:#e2e8f0;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600;">Всички</button>
-              <button type="button" class="finance-filter-btn" data-filter="nhif" style="flex:1;padding:6px 8px;background:#f1f5f9;border:none;border-radius:4px;cursor:pointer;font-size:11px;">🏥 НЗОК</button>
-              <button type="button" class="finance-filter-btn" data-filter="patient" style="flex:1;padding:6px 8px;background:#f1f5f9;border:none;border-radius:4px;cursor:pointer;font-size:11px;">💎 Доплащане</button>
+              <button type="button" class="finance-filter-btn active" data-filter="all" style="flex:1;padding:6px 8px;background:#DFE6E4;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600;">Всички</button>
+              <button type="button" class="finance-filter-btn" data-filter="nhif" style="flex:1;padding:6px 8px;background:#EEF2F1;border:none;border-radius:4px;cursor:pointer;font-size:11px;">🏥 НЗОК</button>
+              <button type="button" class="finance-filter-btn" data-filter="patient" style="flex:1;padding:6px 8px;background:#EEF2F1;border:none;border-radius:4px;cursor:pointer;font-size:11px;">💎 Доплащане</button>
             </div>
             
             <div class="finance-day-summary">
@@ -1705,11 +1705,11 @@ const App = {
           <h2>💰 Добави приход</h2>
           
           <!-- Patient Name Display (from appointment) or Input (manual) -->
-          <div id="income-patient-display" style="background:linear-gradient(135deg,#dbeafe,#e0e7ff);border:2px solid #3b82f6;border-radius:10px;padding:12px;margin-bottom:12px;display:none;">
+          <div id="income-patient-display" style="background:linear-gradient(135deg,#D8EEEA,#e0e7ff);border:2px solid #16837A;border-radius:10px;padding:12px;margin-bottom:12px;display:none;">
             <div style="display:flex;align-items:center;gap:10px;">
               <span style="font-size:24px;">👤</span>
               <div>
-                <div id="income-patient-name" style="font-weight:700;font-size:16px;color:#1e40af;"></div>
+                <div id="income-patient-name" style="font-weight:700;font-size:16px;color:#0A4543;"></div>
                 <div id="income-patient-phone" style="font-size:12px;color:#6b7280;"></div>
               </div>
             </div>
@@ -1718,15 +1718,15 @@ const App = {
           <div id="income-patient-input-group" class="form-group" style="margin-bottom:12px;">
             <label style="font-weight:600;">👤 Име на пациент</label>
             <div class="name-autocomplete">
-              <input type="text" id="income-patient-input" name="patientNameInput" placeholder="Въведете име на пациент..." autocomplete="off" style="width:100%;padding:10px 12px;border:2px solid #e2e8f0;border-radius:8px;font-size:14px;">
+              <input type="text" id="income-patient-input" name="patientNameInput" placeholder="Въведете име на пациент..." autocomplete="off" style="width:100%;padding:10px 12px;border:2px solid #DFE6E4;border-radius:8px;font-size:14px;">
               <div class="name-autocomplete__list" id="income-name-suggestions" hidden></div>
             </div>
           </div>
           
           <!-- Tabs for NHIF / Custom -->
           <div class="income-tabs" style="display:flex;gap:4px;margin-bottom:12px;">
-            <button type="button" class="income-tab active" data-tab="nhif" style="flex:1;padding:10px 16px;background:#2563eb;border:2px solid #2563eb;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;color:white;">🏥 НЗОК услуга</button>
-            <button type="button" class="income-tab" data-tab="custom" style="flex:1;padding:10px 16px;background:#f1f5f9;border:2px solid #e2e8f0;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;color:#64748b;">✏️ Ръчно въвеждане</button>
+            <button type="button" class="income-tab active" data-tab="nhif" style="flex:1;padding:10px 16px;background:#0E6B66;border:2px solid #0E6B66;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;color:white;">🏥 НЗОК услуга</button>
+            <button type="button" class="income-tab" data-tab="custom" style="flex:1;padding:10px 16px;background:#EEF2F1;border:2px solid #DFE6E4;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;color:#5F6E6B;">✏️ Ръчно въвеждане</button>
           </div>
           
           <form id="income-form">
@@ -1735,8 +1735,8 @@ const App = {
               <div class="form-group">
                 <label>Възрастова група</label>
                 <div class="age-toggle" style="display:flex;gap:4px;">
-                  <button type="button" class="age-btn active" data-age="under18" style="flex:1;padding:8px 12px;background:#dbeafe;border:2px solid #2563eb;border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;color:#2563eb;">Под 18 г.</button>
-                  <button type="button" class="age-btn" data-age="over18" style="flex:1;padding:8px 12px;background:#f1f5f9;border:2px solid #e2e8f0;border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;color:#64748b;">Над 18 г.</button>
+                  <button type="button" class="age-btn active" data-age="under18" style="flex:1;padding:8px 12px;background:#D8EEEA;border:2px solid #0E6B66;border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;color:#0E6B66;">Под 18 г.</button>
+                  <button type="button" class="age-btn" data-age="over18" style="flex:1;padding:8px 12px;background:#EEF2F1;border:2px solid #DFE6E4;border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;color:#5F6E6B;">Над 18 г.</button>
                 </div>
               </div>
               
@@ -1749,12 +1749,12 @@ const App = {
                 </div>
               </div>
               
-              <div style="background:#f0fdf4;border:2px solid #22c55e;border-radius:8px;padding:12px;margin:12px 0;">
-                <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:13px;color:#475569;">
+              <div style="background:#f0fdf4;border:2px solid #2E9D6A;border-radius:8px;padding:12px;margin:12px 0;">
+                <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:13px;color:#465451;">
                   <span>НЗОК плаща:</span>
                   <strong id="nhif-fund-price" style="color:#374151;">0.00 €</strong>
                 </div>
-                <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:13px;color:#475569;border-bottom:1px dashed #cbd5e1;">
+                <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:13px;color:#465451;border-bottom:1px dashed #C5D0CD;">
                   <span>Пациент доплаща (НЗОК):</span>
                   <strong id="nhif-patient-price" style="color:#374151;">0.00 €</strong>
                 </div>
@@ -1769,7 +1769,7 @@ const App = {
                   <input type="text" id="extra-patient-desc" name="extraPatientDesc" placeholder="Какво е доплатено..." style="width:100%;padding:6px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;">
                 </div>
                 
-                <div style="display:flex;justify-content:space-between;padding:8px 0 0;font-size:16px;font-weight:700;color:#22c55e;margin-top:8px;border-top:2px solid #22c55e;">
+                <div style="display:flex;justify-content:space-between;padding:8px 0 0;font-size:16px;font-weight:700;color:#2E9D6A;margin-top:8px;border-top:2px solid #2E9D6A;">
                   <span>Общо:</span>
                   <strong id="nhif-total-price" style="font-size:18px;">0.00 €</strong>
                 </div>
@@ -1791,7 +1791,7 @@ const App = {
             <!-- Service Category Dropdown -->
             <div class="form-group">
               <label>📁 Категория услуга</label>
-              <select name="serviceCategory" style="width:100%;padding:10px 12px;border:2px solid #e2e8f0;border-radius:8px;font-size:14px;cursor:pointer;">
+              <select name="serviceCategory" style="width:100%;padding:10px 12px;border:2px solid #DFE6E4;border-radius:8px;font-size:14px;cursor:pointer;">
                 <option value="">-- Изберете категория --</option>
                 <option value="Прегледи">🔍 Прегледи</option>
                 <option value="Терапия">💊 Терапия</option>
@@ -1807,20 +1807,20 @@ const App = {
             <div class="form-group">
               <label>Плащане</label>
               <div class="payment-toggle" style="display:flex;gap:4px;">
-                <button type="button" class="payment-btn active" data-method="cash" style="flex:1;padding:8px 12px;background:#dcfce7;border:2px solid #22c55e;border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;color:#22c55e;">💵 В брой</button>
-                <button type="button" class="payment-btn" data-method="bank" style="flex:1;padding:8px 12px;background:#f1f5f9;border:2px solid #e2e8f0;border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;color:#64748b;">🏦 По банков път</button>
+                <button type="button" class="payment-btn active" data-method="cash" style="flex:1;padding:8px 12px;background:#DDF3E7;border:2px solid #2E9D6A;border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;color:#2E9D6A;">💵 В брой</button>
+                <button type="button" class="payment-btn" data-method="bank" style="flex:1;padding:8px 12px;background:#EEF2F1;border:2px solid #DFE6E4;border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;color:#5F6E6B;">🏦 По банков път</button>
               </div>
             </div>
             
             <!-- Remaining Payment - Expandable -->
             <div class="form-group">
-              <button type="button" id="toggle-remaining-payment" onclick="App.toggleRemainingPayment()" style="display:flex;align-items:center;gap:6px;background:none;border:1px dashed #94a3b8;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px;color:#64748b;width:100%;justify-content:center;">
+              <button type="button" id="toggle-remaining-payment" onclick="App.toggleRemainingPayment()" style="display:flex;align-items:center;gap:6px;background:none;border:1px dashed #8E9C99;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px;color:#5F6E6B;width:100%;justify-content:center;">
                 <span id="remaining-payment-icon">➕</span> Остатък за доплащане
               </button>
-              <div id="remaining-payment-section" style="display:none;margin-top:8px;padding:10px;background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;">
+              <div id="remaining-payment-section" style="display:none;margin-top:8px;padding:10px;background:#FBF0D9;border:1px solid #D98A1C;border-radius:8px;">
                 <label style="font-size:12px;color:#92400e;font-weight:600;">💳 Остава пациентът да доплати:</label>
                 <div style="display:flex;gap:8px;margin-top:6px;">
-                  <input type="number" name="remainingPayment" step="0.01" min="0" placeholder="0.00" style="flex:1;padding:8px 10px;border:1px solid #fbbf24;border-radius:6px;font-size:14px;">
+                  <input type="number" name="remainingPayment" step="0.01" min="0" placeholder="0.00" style="flex:1;padding:8px 10px;border:1px solid #E8A93A;border-radius:6px;font-size:14px;">
                   <span style="color:#92400e;font-size:14px;line-height:36px;font-weight:600;">€</span>
                 </div>
               </div>
@@ -1874,8 +1874,8 @@ const App = {
             <div class="form-group">
               <label>Плащане</label>
               <div class="payment-toggle" style="display:flex;gap:4px;">
-                <button type="button" class="expense-payment-btn active" data-method="cash" style="flex:1;padding:10px 12px;background:#fee2e2;border:2px solid #ef4444;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;color:#ef4444;">💵 В брой</button>
-                <button type="button" class="expense-payment-btn" data-method="bank" style="flex:1;padding:10px 12px;background:#f1f5f9;border:2px solid #e2e8f0;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;color:#64748b;">🏦 По банков път</button>
+                <button type="button" class="expense-payment-btn active" data-method="cash" style="flex:1;padding:10px 12px;background:#FBE4E2;border:2px solid #D64545;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;color:#D64545;">💵 В брой</button>
+                <button type="button" class="expense-payment-btn" data-method="bank" style="flex:1;padding:10px 12px;background:#EEF2F1;border:2px solid #DFE6E4;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;color:#5F6E6B;">🏦 По банков път</button>
               </div>
             </div>
             <input type="hidden" name="paymentMethod" value="cash">
@@ -2038,7 +2038,7 @@ const App = {
     if (!container) return;
     
     // Style the container
-    container.style.cssText = 'max-height:200px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:6px;background:white;';
+    container.style.cssText = 'max-height:200px;overflow-y:auto;border:1px solid #DFE6E4;border-radius:6px;background:white;';
     
     // Filter by age group - only show services with price > 0 for selected group
     const filteredPrices = Object.values(this.nhifPrices).filter(p => {
@@ -2059,20 +2059,20 @@ const App = {
     
     let html = '';
     Object.entries(byCategory).forEach(([category, services]) => {
-      html += `<div class="nhif-category" style="margin:0;"><div style="background:#2563eb;color:white;padding:4px 8px;font-size:11px;font-weight:700;text-transform:uppercase;position:sticky;top:0;">${category}</div>`;
+      html += `<div class="nhif-category" style="margin:0;"><div style="background:#0E6B66;color:white;padding:4px 8px;font-size:11px;font-weight:700;text-transform:uppercase;position:sticky;top:0;">${category}</div>`;
       services.forEach(s => {
         const price = ageGroup === 'under18' ? s.priceUnder18 : s.priceOver18;
         html += `
-          <label style="display:flex;align-items:center;gap:8px;padding:6px 8px;cursor:pointer;border-bottom:1px solid #f1f5f9;" data-service-id="${s.id || s.code}">
-            <input type="checkbox" name="nhifServices" value="${s.id || s.code}" data-name="${Utils.escapeHtml(s.name)}" data-price="${price}" data-code="${s.code}" style="width:16px;height:16px;accent-color:#22c55e;">
-            <span style="background:#f1f5f9;color:#475569;padding:2px 6px;border-radius:3px;font-size:11px;font-weight:700;min-width:32px;text-align:center;">${s.code}</span>
+          <label style="display:flex;align-items:center;gap:8px;padding:6px 8px;cursor:pointer;border-bottom:1px solid #EEF2F1;" data-service-id="${s.id || s.code}">
+            <input type="checkbox" name="nhifServices" value="${s.id || s.code}" data-name="${Utils.escapeHtml(s.name)}" data-price="${price}" data-code="${s.code}" style="width:16px;height:16px;accent-color:#2E9D6A;">
+            <span style="background:#EEF2F1;color:#465451;padding:2px 6px;border-radius:3px;font-size:11px;font-weight:700;min-width:32px;text-align:center;">${s.code}</span>
             <span style="font-size:12px;color:#374151;line-height:1.2;flex:1;">${s.name}</span>
             <div class="qty-controls" style="display:none;align-items:center;gap:2px;margin-right:4px;">
               <button type="button" class="qty-btn qty-minus" style="width:20px;height:20px;border:1px solid #d1d5db;background:#f9fafb;border-radius:3px;cursor:pointer;font-size:12px;line-height:1;">−</button>
               <span class="qty-value" style="min-width:16px;text-align:center;font-size:12px;font-weight:600;color:#374151;">1</span>
               <button type="button" class="qty-btn qty-plus" style="width:20px;height:20px;border:1px solid #d1d5db;background:#f9fafb;border-radius:3px;cursor:pointer;font-size:12px;line-height:1;">+</button>
             </div>
-            <span style="font-size:11px;color:#22c55e;font-weight:600;">${price.toFixed(2)}€</span>
+            <span style="font-size:11px;color:#2E9D6A;font-weight:600;">${price.toFixed(2)}€</span>
           </label>
         `;
       });
@@ -2165,13 +2165,13 @@ const App = {
         // Update styles
         document.querySelectorAll('.income-tab').forEach(t => {
           if (t.dataset.tab === tabName) {
-            t.style.background = '#2563eb';
-            t.style.borderColor = '#2563eb';
+            t.style.background = '#0E6B66';
+            t.style.borderColor = '#0E6B66';
             t.style.color = 'white';
           } else {
-            t.style.background = '#f1f5f9';
-            t.style.borderColor = '#e2e8f0';
-            t.style.color = '#64748b';
+            t.style.background = '#EEF2F1';
+            t.style.borderColor = '#DFE6E4';
+            t.style.color = '#5F6E6B';
           }
         });
         this.switchIncomeTab(tabName);
@@ -2209,14 +2209,14 @@ const App = {
       btn.addEventListener('click', (e) => {
         document.querySelectorAll('.expense-payment-btn').forEach(b => {
           b.classList.remove('active');
-          b.style.background = '#f1f5f9';
-          b.style.borderColor = '#e2e8f0';
-          b.style.color = '#64748b';
+          b.style.background = '#EEF2F1';
+          b.style.borderColor = '#DFE6E4';
+          b.style.color = '#5F6E6B';
         });
         e.target.classList.add('active');
-        e.target.style.background = '#fee2e2';
-        e.target.style.borderColor = '#ef4444';
-        e.target.style.color = '#ef4444';
+        e.target.style.background = '#FBE4E2';
+        e.target.style.borderColor = '#D64545';
+        e.target.style.color = '#D64545';
         document.querySelector('#expense-form input[name="paymentMethod"]').value = e.target.dataset.method;
       });
     });
@@ -2327,9 +2327,9 @@ const App = {
     document.querySelectorAll('.age-btn').forEach(b => {
       const active = b.dataset.age === ageGroup;
       b.classList.toggle('active', active);
-      b.style.background = active ? '#dbeafe' : '#f1f5f9';
-      b.style.borderColor = active ? '#2563eb' : '#e2e8f0';
-      b.style.color = active ? '#2563eb' : '#64748b';
+      b.style.background = active ? '#D8EEEA' : '#EEF2F1';
+      b.style.borderColor = active ? '#0E6B66' : '#DFE6E4';
+      b.style.color = active ? '#0E6B66' : '#5F6E6B';
     });
     const input = document.querySelector('#income-form input[name="ageGroup"]');
     if (input) input.value = ageGroup;
@@ -2342,9 +2342,9 @@ const App = {
     document.querySelectorAll('.payment-btn').forEach(b => {
       const active = b.dataset.method === method;
       b.classList.toggle('active', active);
-      b.style.background = active ? '#dcfce7' : '#f1f5f9';
-      b.style.borderColor = active ? '#22c55e' : '#e2e8f0';
-      b.style.color = active ? '#22c55e' : '#64748b';
+      b.style.background = active ? '#DDF3E7' : '#EEF2F1';
+      b.style.borderColor = active ? '#2E9D6A' : '#DFE6E4';
+      b.style.color = active ? '#2E9D6A' : '#5F6E6B';
     });
     const input = document.querySelector('#income-form input[name="paymentMethod"]');
     if (input) input.value = method;
@@ -2357,9 +2357,9 @@ const App = {
     document.querySelectorAll('.expense-payment-btn').forEach(b => {
       const active = b.dataset.method === method;
       b.classList.toggle('active', active);
-      b.style.background = active ? '#fee2e2' : '#f1f5f9';
-      b.style.borderColor = active ? '#ef4444' : '#e2e8f0';
-      b.style.color = active ? '#ef4444' : '#64748b';
+      b.style.background = active ? '#FBE4E2' : '#EEF2F1';
+      b.style.borderColor = active ? '#D64545' : '#DFE6E4';
+      b.style.color = active ? '#D64545' : '#5F6E6B';
     });
     const input = document.querySelector('#expense-form input[name="paymentMethod"]');
     if (input) input.value = method;
@@ -3199,10 +3199,10 @@ const App = {
         btn.addEventListener('click', (e) => {
           filterBtns.forEach(b => {
             b.classList.remove('active');
-            b.style.background = '#f1f5f9';
+            b.style.background = '#EEF2F1';
           });
           e.target.classList.add('active');
-          e.target.style.background = '#e2e8f0';
+          e.target.style.background = '#DFE6E4';
           this.currentFinanceFilter = e.target.dataset.filter;
           this.renderFinanceRecords();
         });
@@ -3278,32 +3278,32 @@ const App = {
       const patientAmount = parseFloat(r.patientAmount) || 0;
       
       // Show procedure code if available
-      const procedureInfo = r.procedureCode ? `<span style="background:#dbeafe;color:#1e40af;padding:1px 4px;border-radius:3px;font-size:10px;font-weight:600;">${r.procedureCode}</span> ` : '';
+      const procedureInfo = r.procedureCode ? `<span style="background:#D8EEEA;color:#0A4543;padding:1px 4px;border-radius:3px;font-size:10px;font-weight:600;">${r.procedureCode}</span> ` : '';
       
       html += `
-        <div class="finance-record ${isIncome ? 'income' : 'expense'}" style="padding:8px;border-bottom:1px solid #f1f5f9;">
+        <div class="finance-record ${isIncome ? 'income' : 'expense'}" style="padding:8px;border-bottom:1px solid #EEF2F1;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <div style="flex:1;">
-              <div style="font-weight:600;font-size:13px;color:#1e293b;margin-bottom:2px;">
+              <div style="font-weight:600;font-size:13px;color:#1C2A29;margin-bottom:2px;">
                 ${r.patientName || 'Без име'}
               </div>
-              <div style="font-size:12px;color:#64748b;">
+              <div style="font-size:12px;color:#5F6E6B;">
                 ${procedureInfo}${categoryIcon} ${r.procedureName || r.description || 'Без описание'}
               </div>
               ${nhifAmount > 0 || patientAmount > 0 ? `
-                <div style="font-size:10px;color:#94a3b8;margin-top:2px;">
+                <div style="font-size:10px;color:#8E9C99;margin-top:2px;">
                   ${nhifAmount > 0 ? `НЗОК: ${nhifAmount.toFixed(2)}€` : ''}
                   ${patientAmount > 0 ? `Доплащане: ${patientAmount.toFixed(2)}€` : ''}
                 </div>
               ` : ''}
             </div>
             <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
-              <div style="font-weight:700;font-size:14px;color:${isIncome ? '#22c55e' : '#ef4444'};">
+              <div style="font-weight:700;font-size:14px;color:${isIncome ? '#2E9D6A' : '#D64545'};">
                 ${isIncome ? '+' : '-'}${amount.toFixed(2)} €
               </div>
               <div style="display:flex;gap:4px;">
-                <button type="button" onclick="App.showEditFinanceModal('${r.id}')" style="padding:3px 6px;background:#3b82f6;color:white;border:none;border-radius:4px;cursor:pointer;font-size:10px;" title="Редактирай">✏️</button>
-                <button type="button" onclick="App.confirmDeleteFinanceWorkday('${r.id}')" style="padding:3px 6px;background:#ef4444;color:white;border:none;border-radius:4px;cursor:pointer;font-size:10px;" title="Изтрий">🗑️</button>
+                <button type="button" onclick="App.showEditFinanceModal('${r.id}')" style="padding:3px 6px;background:#16837A;color:white;border:none;border-radius:4px;cursor:pointer;font-size:10px;" title="Редактирай">✏️</button>
+                <button type="button" onclick="App.confirmDeleteFinanceWorkday('${r.id}')" style="padding:3px 6px;background:#D64545;color:white;border:none;border-radius:4px;cursor:pointer;font-size:10px;" title="Изтрий">🗑️</button>
               </div>
             </div>
           </div>
@@ -3337,7 +3337,7 @@ const App = {
       this.renderDebtList();
     } catch (error) {
       console.error('Debt load error:', error);
-      container.innerHTML = '<p style="color:#ef4444;font-size:12px;text-align:center;">Грешка при зареждане</p>';
+      container.innerHTML = '<p style="color:#D64545;font-size:12px;text-align:center;">Грешка при зареждане</p>';
     }
   },
 
@@ -3351,7 +3351,7 @@ const App = {
     const debtRecords = this.debtRecords;
     {
       if (debtRecords.length === 0) {
-        container.innerHTML = '<p style="color:#22c55e;font-size:12px;text-align:center;">✓ Няма пациенти с дължими суми</p>';
+        container.innerHTML = '<p style="color:#2E9D6A;font-size:12px;text-align:center;">✓ Няма пациенти с дължими суми</p>';
         return;
       }
       
@@ -3379,13 +3379,13 @@ const App = {
                 <div style="color:#a16207;font-size:10px;">от ${Utils.formatDateBG(recordDate)}</div>
               </div>
               <div style="display:flex;align-items:center;gap:6px;">
-                <span style="font-weight:700;color:#dc2626;">${debt} €</span>
+                <span style="font-weight:700;color:#B93A3A;">${debt} €</span>
                 <button onclick="App.markDebtPaid('${recordId}', ${record.remainingPayment}, '${patientName.replace(/'/g, "\\'")}')" 
-                  style="background:#22c55e;color:white;border:none;border-radius:4px;padding:4px 8px;cursor:pointer;font-size:11px;font-weight:600;" title="Платил">
+                  style="background:#2E9D6A;color:white;border:none;border-radius:4px;padding:4px 8px;cursor:pointer;font-size:11px;font-weight:600;" title="Платил">
                   ✓
                 </button>
                 <button onclick="App.dismissDebt('${recordId}')" 
-                  style="background:#ef4444;color:white;border:none;border-radius:4px;padding:4px 8px;cursor:pointer;font-size:11px;font-weight:600;" title="Отказал">
+                  style="background:#D64545;color:white;border:none;border-radius:4px;padding:4px 8px;cursor:pointer;font-size:11px;font-weight:600;" title="Отказал">
                   ✗
                 </button>
               </div>
