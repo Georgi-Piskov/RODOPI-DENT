@@ -308,7 +308,7 @@
     {
       "parameters": {
         "chatId": "7746454038",
-        "text": "=🦷 *Нова заявка за час!*\n\n👤 Пациент: {{ $('Prepare Event Data').first().json.patientName }}\n📞 Телефон: {{ $('Prepare Event Data').first().json.patientPhone }}\n📅 Дата: {{ $('Prepare Event Data').first().json.startDateTime.split('T')[0] }}\n🕐 Час: {{ $('Prepare Event Data').first().json.startDateTime.split('T')[1].slice(0, 5) }}\n📋 Причина: {{ $('Validate Input').first().json.reason || 'Не е посочена' }}\n⏱️ Свободно време: {{ $('Check Conflict').first().json.maxAvailableMinutes }} мин.\n\n⏳ *Изберете продължителност:*",
+        "text": "=🦷 *Нова заявка за час!*\n\n👤 Пациент: {{ $('Prepare Event Data').first().json.patientName }}\n📞 Телефон: {{ $('Prepare Event Data').first().json.patientPhone }}\n📅 Дата: {{ $('Prepare Event Data').first().json.startDateTime.split('T')[0] }}\n🕐 Час: {{ $('Prepare Event Data').first().json.startDateTime.split('T')[1].slice(0, 5) }}\n⏱️ Свободно време: {{ $('Check Conflict').first().json.maxAvailableMinutes }} мин.\n\n⏳ *Изберете продължителност:*",
         "replyMarkup": "inlineKeyboard",
         "inlineKeyboard": {
           "rows": [
@@ -368,7 +368,7 @@
     {
       "parameters": {
         "chatId": "7746454038",
-        "text": "=🦷 *Нова заявка за час!*\n\n👤 Пациент: {{ $('Prepare Event Data').first().json.patientName }}\n📞 Телефон: {{ $('Prepare Event Data').first().json.patientPhone }}\n📅 Дата: {{ $('Prepare Event Data').first().json.startDateTime.split('T')[0] }}\n🕐 Час: {{ $('Prepare Event Data').first().json.startDateTime.split('T')[1].slice(0, 5) }}\n📋 Причина: {{ $('Validate Input').first().json.reason || 'Не е посочена' }}\n⚠️ *Свободно време: само {{ $('Check Conflict').first().json.maxAvailableMinutes }} мин!*\n\n⏳ *Изберете действие:*",
+        "text": "=🦷 *Нова заявка за час!*\n\n👤 Пациент: {{ $('Prepare Event Data').first().json.patientName }}\n📞 Телефон: {{ $('Prepare Event Data').first().json.patientPhone }}\n📅 Дата: {{ $('Prepare Event Data').first().json.startDateTime.split('T')[0] }}\n🕐 Час: {{ $('Prepare Event Data').first().json.startDateTime.split('T')[1].slice(0, 5) }}\n⚠️ *Свободно време: само {{ $('Check Conflict').first().json.maxAvailableMinutes }} мин!*\n\n⏳ *Изберете действие:*",
         "replyMarkup": "inlineKeyboard",
         "inlineKeyboard": {
           "rows": [

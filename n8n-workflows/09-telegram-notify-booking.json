@@ -166,7 +166,7 @@
     {
       "parameters": {
         "chatId": "DOCTOR_CHAT_ID",
-        "text": "=🦷 *Нова резервация!*\n\n👤 *Име:* {{ $json.patientName }}\n📞 *Тел:* {{ $json.patientPhone }}\n📅 *Дата:* {{ $json.date }}\n🕐 *Час:* {{ $json.startTime }}\n📝 *Причина:* {{ $json.reason || 'Не е посочена' }}\n\n*Изберете продължителност:*",
+        "text": "=🦷 *Нова резервация!*\n\n👤 *Име:* {{ $json.patientName }}\n📞 *Тел:* {{ $json.patientPhone }}\n📅 *Дата:* {{ $json.date }}\n🕐 *Час:* {{ $json.startTime }}\n\n*Изберете продължителност:*",
         "additionalFields": {
           "parse_mode": "Markdown"
         }

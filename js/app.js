@@ -60,6 +60,7 @@ const App = {
     Router.register('/about', () => this.renderAbout());
     Router.register('/booking', () => this.renderBooking());
     Router.register('/eu-projects', () => this.renderEuProjects());
+    Router.register('/privacy', () => this.renderPrivacy());
     
     // Admin routes
     Router.register('/admin', () => this.renderAdminLogin());
@@ -161,6 +162,14 @@ const App = {
    */
   renderEuProjects() {
     Router.render('page-eu-projects');
+    window.scrollTo(0, 0);
+  },
+
+  /**
+   * Render privacy policy page (ОРЗД / GDPR)
+   */
+  renderPrivacy() {
+    Router.render('page-privacy');
     window.scrollTo(0, 0);
   },
 
@@ -420,8 +429,17 @@ const App = {
       date: form.dataset.date,
       startTime: form.dataset.time,
       duration: parseInt(formData.get('duration')) || CONFIG.DEFAULT_DURATION,
-      notify: notify
+      notify: notify,
+      consent: formData.get('consent') === 'yes',
+      consentAt: new Date().toISOString()
     };
+
+    // Require consent to the privacy policy (ОРЗД)
+    if (!bookingData.consent) {
+      Utils.showToast('Моля, потвърдете, че сте съгласни с Политиката за поверителност', 'error');
+      document.getElementById('patient-consent')?.focus();
+      return;
+    }
 
     // Validate phone
     if (!Utils.validatePhone(bookingData.patientPhone)) {
