@@ -1,0 +1,247 @@
+{
+  "name": "Rodopi Dent - Admin Login",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "admin-login",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://rodopident.com"
+        }
+      },
+      "id": "972ab195-7072-54b3-b945-9b22935a89b2",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "admin-login"
+    },
+    {
+      "parameters": {
+        "url": "https://oauth2.googleapis.com/tokeninfo",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "id_token",
+              "value": "={{ $json.body.credential || '' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "e1448088-2f5d-5829-904d-a243a2290b30",
+      "name": "Verify Google Token",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Проверява отговора на Google за входния токен и дали акаунтът е администратор.\n// Списъкът трябва да съвпада с ALLOWED_ADMINS в js/auth.js.\nconst CLIENT_ID = '758029403966-j68sst10c2pjtd2qllk6j34esqsn319n.apps.googleusercontent.com';\nconst ALLOWED_ADMINS = ['rodopident@gmail.com', 'georgipiskov@gmail.com'];\n\nconst normalize = (value) => {\n  const [local, domain] = String(value || '').trim().toLowerCase().split('@');\n  if (!local || !domain) return '';\n  const isGmail = domain === 'gmail.com' || domain === 'googlemail.com';\n  return isGmail ? `${local.split('+')[0].replace(/\\./g, '')}@gmail.com` : `${local}@${domain}`;\n};\n\nconst t = $input.first().json || {};\nconst email = normalize(t.email);\nconst ok =\n  t.aud === CLIENT_ID &&\n  ['accounts.google.com', 'https://accounts.google.com'].includes(t.iss) &&\n  (t.email_verified === true || t.email_verified === 'true') &&\n  Number(t.exp) * 1000 > Date.now() &&\n  !!email && ALLOWED_ADMINS.some(a => normalize(a) === email);\n\nreturn [{ json: { ok, email: t.email || '', name: t.name || '', picture: t.picture || '' } }];\n"
+      },
+      "id": "a6075f18-ddee-54ad-be04-5e6eb2f45848",
+      "name": "Check Admin Account",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "8cc9508e-1506-511b-bc33-bee39a1e6484",
+              "leftValue": "={{ $json.ok }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "08cf8c6b-e212-5e96-b744-8a0bc2d17414",
+      "name": "Is Admin?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sign",
+        "useJson": true,
+        "claimsJson": "={{ JSON.stringify({ email: $json.email, name: $json.name, role: 'admin', iss: 'rodopi-dent', exp: Math.floor(Date.now() / 1000) + 30 * 24 * 3600 }) }}",
+        "options": {
+          "algorithm": "HS256"
+        }
+      },
+      "id": "0afcf7a8-380a-5f07-9699-4a53dbe09b5b",
+      "name": "Create Session",
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        880,
+        -100
+      ],
+      "credentials": {
+        "jwtAuth": {
+          "id": "",
+          "name": "Rodopi Admin Session"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: true, token: $json.token, user: { name: $('Check Admin Account').first().json.name, email: $('Check Admin Account').first().json.email, picture: $('Check Admin Account').first().json.picture } }) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "https://rodopident.com"
+              }
+            ]
+          }
+        }
+      },
+      "id": "ccf77b64-d8e8-558e-a86e-3b5f96ff427e",
+      "name": "Respond Session",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: false, error: 'FORBIDDEN', message: 'Нямате права за достъп до админ панела' }) }}",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "https://rodopident.com"
+              }
+            ]
+          }
+        }
+      },
+      "id": "836dd345-536b-56a2-aa84-dca0c0e73afc",
+      "name": "Respond Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Verify Google Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Google Token": {
+      "main": [
+        [
+          {
+            "node": "Check Admin Account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Admin Account": {
+      "main": [
+        [
+          {
+            "node": "Is Admin?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Admin?": {
+      "main": [
+        [
+          {
+            "node": "Create Session",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Unauthorized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Session": {
+      "main": [
+        [
+          {
+            "node": "Respond Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "Rodopi Dent"
+    }
+  ]
+}
