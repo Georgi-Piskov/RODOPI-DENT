@@ -7,7 +7,7 @@
         "path": "finance-webhook",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "*"
+          "allowedOrigins": "https://rodopident.com"
         }
       },
       "id": "webhook-finance",
@@ -106,7 +106,7 @@
             "entries": [
               {
                 "name": "Access-Control-Allow-Origin",
-                "value": "*"
+                "value": "https://rodopident.com"
               }
             ]
           }
@@ -120,6 +120,68 @@
         880,
         0
       ]
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ String($json.headers.authorization || '').replace(/^Bearer\\s+/i, '').trim() }}",
+        "options": {
+          "algorithm": "HS256"
+        }
+      },
+      "id": "f9a0ce67-9f97-55dc-a660-9680c4eb4718",
+      "name": "Verify Session",
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "credentials": {
+        "jwtAuth": {
+          "id": "",
+          "name": "Rodopi Admin Session"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Сесията е валидна: подаваме оригиналната заявка нататък непроменена\nreturn [{ json: $('Webhook').first().json, pairedItem: { item: 0 } }];"
+      },
+      "id": "9e21f27d-c14c-53e2-af8d-89e73397c25c",
+      "name": "Restore Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: false, error: 'UNAUTHORIZED', message: 'Невалидна или изтекла сесия' }) }}",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "https://rodopident.com"
+              }
+            ]
+          }
+        }
+      },
+      "id": "ab211632-43b2-5653-aff0-ab2ce7689b1e",
+      "name": "Respond Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        420
+      ]
     }
   ],
   "connections": {
@@ -127,7 +189,7 @@
       "main": [
         [
           {
-            "node": "Read Finance",
+            "node": "Verify Session",
             "type": "main",
             "index": 0
           }
@@ -161,6 +223,35 @@
         [
           {
             "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Session": {
+      "main": [
+        [
+          {
+            "node": "Restore Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Unauthorized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore Request": {
+      "main": [
+        [
+          {
+            "node": "Read Finance",
             "type": "main",
             "index": 0
           }
