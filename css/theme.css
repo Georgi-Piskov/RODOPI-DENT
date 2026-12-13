@@ -933,3 +933,13 @@ h1, h2, h3, h4 {
 .av2-grad { padding-right: 0.08em; }
 .av2-section__title, .av2-cta h2 { font-size: clamp(1.9rem, 3.6vw, 2.6rem); }
 .booking-header h1 { font-size: clamp(2.3rem, 4.2vw, 3.1rem); }
+
+/* Room for the descenders of "д" and "р" in the italic: text with a
+   background-clip gradient is cut off at the bottom of its own box */
+.page--home .hero__brand,
+.av2-grad {
+  display: inline-block;
+  padding-bottom: 0.22em;
+  margin-bottom: -0.16em;
+  line-height: 1.05;
+}
