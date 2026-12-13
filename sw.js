@@ -1,5 +1,5 @@
 // Service Worker for Rodopi Dent PWA
-const CACHE_VERSION = 'v3.24.0';
+const CACHE_VERSION = 'v3.25.0';
 const CACHE_NAME = `rodopi-dent-${CACHE_VERSION}`;
 
 // Files to cache for offline use
@@ -7,6 +7,7 @@ const STATIC_ASSETS = [
   './',
   './index.html',
   './css/main.css',
+  './css/admin-ux.css',
   './js/config.js',
   './js/utils.js',
   './js/api.js',
