@@ -6,5 +6,6 @@ Allow: /
 # Технически файлове, които нямат място в търсачките
 Disallow: /n8n-workflows/
 Disallow: /docs/
+Disallow: /scripts/
 
 Sitemap: https://rodopident.com/sitemap.xml
