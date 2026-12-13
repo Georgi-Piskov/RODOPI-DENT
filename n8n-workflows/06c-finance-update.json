@@ -7,7 +7,7 @@
         "path": "finance-update",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "*"
+          "allowedOrigins": "https://rodopident.com"
         }
       },
       "id": "webhook-finance-update",
@@ -132,7 +132,9 @@
             "category": "={{ $json.category }}",
             "patientName": "={{ $json.patientName }}"
           },
-          "matchingColumns": ["id"]
+          "matchingColumns": [
+            "id"
+          ]
         },
         "options": {}
       },
@@ -157,7 +159,7 @@
             "entries": [
               {
                 "name": "Access-Control-Allow-Origin",
-                "value": "*"
+                "value": "https://rodopident.com"
               }
             ]
           }
@@ -179,7 +181,7 @@
             "entries": [
               {
                 "name": "Access-Control-Allow-Origin",
-                "value": "*"
+                "value": "https://rodopident.com"
               }
             ]
           }
@@ -201,7 +203,7 @@
             "entries": [
               {
                 "name": "Access-Control-Allow-Origin",
-                "value": "*"
+                "value": "https://rodopident.com"
               }
             ]
           }
@@ -212,6 +214,59 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [660, 100]
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ String($json.headers.authorization || '').replace(/^Bearer\\s+/i, '').trim() }}",
+        "options": {
+          "algorithm": "HS256"
+        }
+      },
+      "id": "49ec93ac-e797-554c-9b64-30ec87879f92",
+      "name": "Verify Session",
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [0, 300],
+      "credentials": {
+        "jwtAuth": {
+          "id": "",
+          "name": "Rodopi Admin Session"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Сесията е валидна: подаваме оригиналната заявка нататък непроменена\nreturn [{ json: $('Webhook').first().json, pairedItem: { item: 0 } }];"
+      },
+      "id": "f965b42a-98fd-5f68-9c5e-5176a5f449f1",
+      "name": "Restore Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 240]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: false, error: 'UNAUTHORIZED', message: 'Невалидна или изтекла сесия' }) }}",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "https://rodopident.com"
+              }
+            ]
+          }
+        }
+      },
+      "id": "435aa77b-087a-5be8-b039-bb5a7739cfa7",
+      "name": "Respond Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [220, 420]
     }
   ],
   "connections": {
@@ -219,7 +274,7 @@
       "main": [
         [
           {
-            "node": "Prepare Update",
+            "node": "Verify Session",
             "type": "main",
             "index": 0
           }
@@ -300,6 +355,35 @@
         [
           {
             "node": "Respond Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Session": {
+      "main": [
+        [
+          {
+            "node": "Restore Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Unauthorized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore Request": {
+      "main": [
+        [
+          {
+            "node": "Prepare Update",
             "type": "main",
             "index": 0
           }
