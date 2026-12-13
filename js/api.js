@@ -102,24 +102,46 @@ const API = {
 
   /**
    * Create a new booking
-   * Tries Calendar endpoint first, falls back to Sheets if not available
+   *
+   * No automatic retry here: creating a booking is not idempotent. A TIMEOUT
+   * does not mean the request failed — n8n may still have created the event,
+   * so re-sending (or falling back to the old Sheets endpoint) can create a
+   * duplicate booking. Only a 404 (endpoint missing, so nothing was created)
+   * falls back to the old booking endpoint.
    */
   async createBooking(bookingData) {
-    // Try new calendar-based endpoint first
     let result = await this.request(CONFIG.ENDPOINTS.PUBLIC_BOOKING, {
       method: 'POST',
       body: JSON.stringify(bookingData)
     });
-    
-    // If calendar endpoint fails, fallback to old booking endpoint
-    if (!result.success && (result.error?.includes('404') || result.error?.includes('TIMEOUT'))) {
+
+    if (!result.success && result.error?.includes('404')) {
       console.log('Calendar booking endpoint unavailable, using fallback');
       result = await this.request(CONFIG.ENDPOINTS.BOOKING, {
         method: 'POST',
         body: JSON.stringify(bookingData)
       });
     }
-    
+
+    if (!result.success && result.error === 'TIMEOUT') {
+      return {
+        success: false,
+        error: 'TIMEOUT',
+        message: 'Сървърът не отговори навреме, но заявката може вече да е приета. ' +
+                 'Моля, не изпращайте отново — обадете се в кабинета, за да проверите.'
+      };
+    }
+
+    // The workflow answers HTTP 200 with { success: false, error } for invalid
+    // input or a taken slot — surface that as a failure, not a success.
+    if (result.success && result.data && result.data.success === false) {
+      return {
+        success: false,
+        error: 'REJECTED',
+        message: result.data.error || result.data.message || 'Резервацията не беше приета'
+      };
+    }
+
     return result;
   },
 
