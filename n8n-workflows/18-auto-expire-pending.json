@@ -125,19 +125,23 @@
             {
               "name": "Content-Type",
               "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Sign Internal Token').item.json.token }}"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"phone\": \"{{ $json.patientPhone }}\",\n  \"template\": \"booking_expired\",\n  \"date\": \"{{ $json.eventDate }}\",\n  \"time\": \"{{ $json.eventTime }}\",\n  \"patientName\": \"{{ $json.patientName }}\"\n}",
+        "jsonBody": "={\n  \"phone\": \"{{ $('Has Expired Events?').item.json.patientPhone }}\",\n  \"template\": \"booking_expired\",\n  \"date\": \"{{ $('Has Expired Events?').item.json.eventDate }}\",\n  \"time\": \"{{ $('Has Expired Events?').item.json.eventTime }}\",\n  \"patientName\": \"{{ $('Has Expired Events?').item.json.patientName }}\"\n}",
         "options": {}
       },
       "id": "send-expired-sms",
       "name": "Send Expired SMS",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1100, 100],
+      "position": [1320, 100],
       "continueOnFail": true
     },
     {
@@ -167,6 +171,28 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [1100, 250]
+    },
+    {
+      "parameters": {
+        "operation": "sign",
+        "useJson": true,
+        "claimsJson": "={{ JSON.stringify({ role: 'internal', sub: 'n8n', iss: 'rodopi-dent', exp: Math.floor(Date.now() / 1000) + 300 }) }}",
+        "options": {
+          "algorithm": "HS256"
+        }
+      },
+      "id": "848ef7bf-d557-52a3-bca1-0789cfcf0590",
+      "name": "Sign Internal Token",
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [1100, 100],
+      "credentials": {
+        "jwtAuth": {
+          "id": "",
+          "name": "Rodopi Admin Session"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -223,7 +249,7 @@
             "index": 0
           },
           {
-            "node": "Send Expired SMS",
+            "node": "Sign Internal Token",
             "type": "main",
             "index": 0
           }
@@ -242,6 +268,17 @@
         [
           {
             "node": "Notify Admin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign Internal Token": {
+      "main": [
+        [
+          {
+            "node": "Send Expired SMS",
             "type": "main",
             "index": 0
           }

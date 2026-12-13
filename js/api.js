@@ -38,7 +38,13 @@ const API = {
       const response = await fetch(url, mergedOptions);
       clearTimeout(timeoutId);
       
-      if (!response.ok) {
+      // Admin session missing, expired or rejected by n8n
+      if (response.status === 401 && endpoint !== CONFIG.ENDPOINTS.ADMIN_LOGIN) {
+        Auth.handleUnauthorized();
+        return { success: false, error: 'UNAUTHORIZED', message: 'Сесията изтече' };
+      }
+      
+      if (!response.ok && response.status !== 401) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
       
@@ -381,6 +387,17 @@ const API = {
     return this.request(CONFIG.ENDPOINTS.PATIENTS_DELETE, {
       method: 'POST',
       body: JSON.stringify(data)
+    });
+  },
+
+  /**
+   * Exchange a Google sign-in token for an admin session token
+   */
+  async adminLogin(googleCredential) {
+    return this.request(CONFIG.ENDPOINTS.ADMIN_LOGIN, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: googleCredential })
     });
   },
 

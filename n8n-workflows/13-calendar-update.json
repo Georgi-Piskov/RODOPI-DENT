@@ -7,7 +7,7 @@
         "path": "calendar-update",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "*"
+          "allowedOrigins": "https://rodopident.com"
         }
       },
       "id": "1be96029-1107-4ca2-940c-a06a9bab7479",
@@ -122,6 +122,10 @@
             {
               "name": "Content-Type",
               "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Sign Internal Token').item.json.token }}"
             }
           ]
         },
@@ -137,7 +141,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1100,
+        1320,
         -100
       ],
       "onError": "continueRegularOutput",
@@ -154,7 +158,7 @@
             "entries": [
               {
                 "name": "Access-Control-Allow-Origin",
-                "value": "*"
+                "value": "https://rodopident.com"
               }
             ]
           }
@@ -168,6 +172,93 @@
         1320,
         0
       ]
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ String($json.headers.authorization || '').replace(/^Bearer\\s+/i, '').trim() }}",
+        "options": {
+          "algorithm": "HS256"
+        }
+      },
+      "id": "7e72c745-dc8d-59bc-b7a9-7f4e8adbc25e",
+      "name": "Verify Session",
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        -1104,
+        1708
+      ],
+      "credentials": {
+        "jwtAuth": {
+          "id": "",
+          "name": "Rodopi Admin Session"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Сесията е валидна: подаваме оригиналната заявка нататък непроменена\nreturn [{ json: $('Webhook').first().json, pairedItem: { item: 0 } }];"
+      },
+      "id": "f2ecca9c-b534-5d63-a20b-0ccd2999ecff",
+      "name": "Restore Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -884,
+        1648
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: false, error: 'UNAUTHORIZED', message: 'Невалидна или изтекла сесия' }) }}",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "https://rodopident.com"
+              }
+            ]
+          }
+        }
+      },
+      "id": "b177e405-7b82-5634-b8e0-a0e9c86a8db0",
+      "name": "Respond Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -884,
+        1828
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sign",
+        "useJson": true,
+        "claimsJson": "={{ JSON.stringify({ role: 'internal', sub: 'n8n', iss: 'rodopi-dent', exp: Math.floor(Date.now() / 1000) + 300 }) }}",
+        "options": {
+          "algorithm": "HS256"
+        }
+      },
+      "id": "21e239f7-3431-59c1-ad68-42888d2d0e2d",
+      "name": "Sign Internal Token",
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -100
+      ],
+      "credentials": {
+        "jwtAuth": {
+          "id": "",
+          "name": "Rodopi Admin Session"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -175,7 +266,7 @@
       "main": [
         [
           {
-            "node": "Prepare Update Data",
+            "node": "Verify Session",
             "type": "main",
             "index": 0
           }
@@ -219,7 +310,7 @@
       "main": [
         [
           {
-            "node": "Save Patient to Sheet",
+            "node": "Sign Internal Token",
             "type": "main",
             "index": 0
           }
@@ -238,6 +329,46 @@
         [
           {
             "node": "Respond Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Session": {
+      "main": [
+        [
+          {
+            "node": "Restore Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Unauthorized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore Request": {
+      "main": [
+        [
+          {
+            "node": "Prepare Update Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign Internal Token": {
+      "main": [
+        [
+          {
+            "node": "Save Patient to Sheet",
             "type": "main",
             "index": 0
           }

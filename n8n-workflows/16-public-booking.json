@@ -7,7 +7,7 @@
         "path": "public-booking",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "*"
+          "allowedOrigins": "https://rodopident.com"
         }
       },
       "id": "a29a9ac0-ed90-43cd-b6ba-f458a7b919f1",
@@ -76,7 +76,7 @@
             "entries": [
               {
                 "name": "Access-Control-Allow-Origin",
-                "value": "*"
+                "value": "https://rodopident.com"
               }
             ]
           }
@@ -177,7 +177,7 @@
             "entries": [
               {
                 "name": "Access-Control-Allow-Origin",
-                "value": "*"
+                "value": "https://rodopident.com"
               }
             ]
           }
@@ -256,7 +256,7 @@
             "entries": [
               {
                 "name": "Access-Control-Allow-Origin",
-                "value": "*"
+                "value": "https://rodopident.com"
               }
             ]
           }
@@ -429,6 +429,10 @@
             {
               "name": "Content-Type",
               "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Sign Internal Token').item.json.token }}"
             }
           ]
         },
@@ -444,10 +448,35 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -1840,
+        -1620,
         1472
       ],
       "continueOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "sign",
+        "useJson": true,
+        "claimsJson": "={{ JSON.stringify({ role: 'internal', sub: 'n8n', iss: 'rodopi-dent', exp: Math.floor(Date.now() / 1000) + 300 }) }}",
+        "options": {
+          "algorithm": "HS256"
+        }
+      },
+      "id": "065b8ace-5f1e-5f4d-96b0-bfec71255b22",
+      "name": "Sign Internal Token",
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        -1840,
+        1472
+      ],
+      "credentials": {
+        "jwtAuth": {
+          "id": "",
+          "name": "Rodopi Admin Session"
+        }
+      },
       "onError": "continueRegularOutput"
     }
   ],
@@ -525,7 +554,7 @@
         ],
         [
           {
-            "node": "Save Patient to Sheet",
+            "node": "Sign Internal Token",
             "type": "main",
             "index": 0
           }
@@ -593,6 +622,17 @@
         [
           {
             "node": "Prepare Event Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign Internal Token": {
+      "main": [
+        [
+          {
+            "node": "Save Patient to Sheet",
             "type": "main",
             "index": 0
           }

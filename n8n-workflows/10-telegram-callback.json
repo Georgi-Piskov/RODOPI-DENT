@@ -3,7 +3,9 @@
   "nodes": [
     {
       "parameters": {
-        "updates": ["callback_query"],
+        "updates": [
+          "callback_query"
+        ],
         "additionalFields": {}
       },
       "id": "telegram-trigger",
@@ -217,6 +219,10 @@
             {
               "name": "Content-Type",
               "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Sign Internal Token 1').item.json.token }}"
             }
           ]
         },
@@ -229,7 +235,7 @@
       "name": "SMS Confirmed",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1540, -200],
+      "position": [1760, -200],
       "continueOnFail": true
     },
     {
@@ -262,6 +268,10 @@
             {
               "name": "Content-Type",
               "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Sign Internal Token 2').item.json.token }}"
             }
           ]
         },
@@ -274,7 +284,7 @@
       "name": "SMS Cancelled",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1540, 300],
+      "position": [1760, 300],
       "continueOnFail": true
     },
     {
@@ -372,6 +382,50 @@
           "name": "Telegram API"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "sign",
+        "useJson": true,
+        "claimsJson": "={{ JSON.stringify({ role: 'internal', sub: 'n8n', iss: 'rodopi-dent', exp: Math.floor(Date.now() / 1000) + 300 }) }}",
+        "options": {
+          "algorithm": "HS256"
+        }
+      },
+      "id": "af8c8b54-d68d-5aa6-8147-b1bcd396f8ac",
+      "name": "Sign Internal Token 1",
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [1540, -200],
+      "credentials": {
+        "jwtAuth": {
+          "id": "",
+          "name": "Rodopi Admin Session"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "sign",
+        "useJson": true,
+        "claimsJson": "={{ JSON.stringify({ role: 'internal', sub: 'n8n', iss: 'rodopi-dent', exp: Math.floor(Date.now() / 1000) + 300 }) }}",
+        "options": {
+          "algorithm": "HS256"
+        }
+      },
+      "id": "21a327b2-48de-5cbe-abfb-2071e8cedce1",
+      "name": "Sign Internal Token 2",
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [1540, 300],
+      "credentials": {
+        "jwtAuth": {
+          "id": "",
+          "name": "Rodopi Admin Session"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -480,7 +534,7 @@
             "index": 0
           },
           {
-            "node": "SMS Confirmed",
+            "node": "Sign Internal Token 1",
             "type": "main",
             "index": 0
           }
@@ -496,7 +550,7 @@
             "index": 0
           },
           {
-            "node": "SMS Cancelled",
+            "node": "Sign Internal Token 2",
             "type": "main",
             "index": 0
           }
@@ -520,6 +574,28 @@
         [
           {
             "node": "Reply Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign Internal Token 1": {
+      "main": [
+        [
+          {
+            "node": "SMS Confirmed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign Internal Token 2": {
+      "main": [
+        [
+          {
+            "node": "SMS Cancelled",
             "type": "main",
             "index": 0
           }
