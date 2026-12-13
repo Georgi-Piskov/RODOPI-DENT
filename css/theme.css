@@ -1051,3 +1051,44 @@ h1, h2, h3, h4 {
   background: var(--rd-glacier);
   box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px #B3DDD6;
 }
+
+/* Doctor cards with a short introduction */
+.av2-team { align-items: stretch; gap: 20px; }
+.av2-doctor { align-content: flex-start; }
+
+.av2-doctor { padding: 28px; row-gap: 0; }
+.av2-doctor__avatar--photo { width: 88px; height: 88px; }
+.av2-doctor__info strong { font-size: 1.1rem; }
+
+.av2-doctor__bio {
+  flex: 1 1 100%;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rd-line);
+}
+
+.av2-doctor__bio p {
+  color: #465451;
+  font-size: 0.98rem;
+  line-height: 1.7;
+  margin: 0 0 12px;
+  max-width: 62ch;
+}
+
+.av2-doctor__focus {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+}
+
+.av2-doctor__focus li {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--rd-glacier);
+  color: var(--rd-spruce);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
