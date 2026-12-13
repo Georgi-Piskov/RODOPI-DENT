@@ -17,16 +17,26 @@ const Auth = {
    * Initialize Google OAuth
    */
   init() {
-    // Load Google Identity Services
-    if (CONFIG.GOOGLE_CLIENT_ID) {
-      this.loadGoogleScript();
-    }
+    // Google Identity Services (~285 KB) is needed only for the admin login.
+    // Patients never sign in, so load it only once an admin page is opened;
+    // this keeps the public pages fast (Google ranks by mobile speed).
+    if (!CONFIG.GOOGLE_CLIENT_ID) return;
+    const loadIfAdmin = () => {
+      if (window.location.hash.startsWith('#/admin')) {
+        this.loadGoogleScript();
+        window.removeEventListener('hashchange', loadIfAdmin);
+      }
+    };
+    window.addEventListener('hashchange', loadIfAdmin);
+    loadIfAdmin();
   },
 
   /**
-   * Load Google Identity Services script
+   * Load Google Identity Services script (once)
    */
   loadGoogleScript() {
+    if (this._googleScriptRequested) return;
+    this._googleScriptRequested = true;
     const script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;

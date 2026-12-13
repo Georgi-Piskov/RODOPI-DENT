@@ -106,3 +106,9 @@
   color: var(--color-gray-600, #4b5563);
   line-height: 1.65;
 }
+
+/* Заглавията на услугите водят към отделните страници /uslugi/... */
+.home-service h3 a { color: inherit; text-decoration: none; font-weight: inherit; }
+.home-service h3 a::after { content: ' →'; color: var(--color-primary, #0E6B66); opacity: 0; transition: opacity .2s ease; }
+.home-service:hover h3 a::after,
+.home-service h3 a:focus-visible::after { opacity: 1; }

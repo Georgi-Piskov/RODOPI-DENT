@@ -1,16 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Генерирано от scripts/build-seo-pages.js. Адресите с „#/“ не се включват: Google ги брои за началната страница. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <!-- Google пренебрегва всичко след "#", затова тук е само началната страница.
-       Адреси като /#/about са един и същ URL за Google и не се добавят. -->
   <url>
     <loc>https://rodopident.com/</loc>
     <lastmod>2026-12-13</lastmod>
-    <image:image>
-      <image:loc>https://rodopident.com/assets/og-image.png</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://rodopident.com/assets/473319003_939826941458694_1491880142050390232_n.jpg</image:loc>
-    </image:image>
+    <image:image><image:loc>https://rodopident.com/assets/og-image.png</image:loc></image:image>
+    <image:image><image:loc>https://rodopident.com/assets/473319003_939826941458694_1491880142050390232_n.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://rodopident.com/uslugi/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://rodopident.com/uslugi/pregled-i-profilaktika/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://rodopident.com/uslugi/lechenie-na-karies/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://rodopident.com/uslugi/endodontiya/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://rodopident.com/uslugi/parodontologiya/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://rodopident.com/uslugi/protetika/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://rodopident.com/uslugi/ortodontiya/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://rodopident.com/uslugi/implanti/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://rodopident.com/uslugi/hirurgiya-ekstraktsii/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://rodopident.com/uslugi/detska-dentalna-medicina/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://rodopident.com/za-nas/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <image:image><image:loc>https://rodopident.com/assets/team/d-r-mileva-piskova.jpg</image:loc></image:image>
+    <image:image><image:loc>https://rodopident.com/assets/team/d-r-cholakov.jpg</image:loc></image:image>
   </url>
 </urlset>
