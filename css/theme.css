@@ -970,3 +970,75 @@ h1, h2, h3, h4 {
 .page--home .home-faq summary { display: block; }
 .page--home .home-faq details[open] summary::after { content: ''; }
 .page--home .home-faq details > p { margin: 0; }
+
+/* --------------------------------------------------------------------------
+   Services, v2: no boxes and no outlines. Each service is led by its own
+   dental icon on a teal-to-heather badge; whitespace does the separating.
+   -------------------------------------------------------------------------- */
+.page--home .home-services {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 36px 40px;
+  margin-top: 8px;
+}
+
+.page--home .home-services > li.home-service,
+.page--home .home-services > li.home-service:hover {
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.home-service__icon,
+.av2-service__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(145deg, var(--rd-teal) 0%, #2F7F86 55%, var(--rd-heather) 130%);
+  box-shadow: 0 10px 20px -10px rgb(11 53 51 / 0.55);
+}
+
+.home-service__icon { margin-bottom: 16px; }
+.home-service__icon svg, .av2-service__icon svg { width: 32px; height: 32px; }
+
+.page--home .home-service h3 { font-size: 1.1rem; margin-bottom: 6px; }
+.page--home .home-service p { max-width: 34ch; }
+
+/* About page: same badges, laid out as an open grid */
+.av2-services {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 28px 32px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.av2-service,
+.av2-service:hover {
+  padding: 0;
+  gap: 16px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.av2-service__icon { border: none; }
+.av2-service__name { font-size: 1.05rem; font-weight: 600; }
+
+
+@media (max-width: 600px) {
+  .page--home .home-services { gap: 24px; }
+  .page--home .home-services > li.home-service {
+    display: grid;
+    grid-template-columns: 54px 1fr;
+    column-gap: 16px;
+  }
+  .page--home .home-service__icon { grid-row: 1 / span 2; margin: 0; }
+}
