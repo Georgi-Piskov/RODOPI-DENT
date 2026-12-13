@@ -1,0 +1,972 @@
+/* ==========================================================================
+   Rodopi Dent — visual theme "Rhodope"
+   Loaded after main.css. Holds the design tokens and the look of shared
+   components. Colours come from the logo: spruce teal on top, heather violet
+   at the root of the tooth, and the cool mist of the Rhodope mountains.
+   ========================================================================== */
+
+:root {
+  /* Palette */
+  --rd-ink: #10201F;          /* text, deep surfaces */
+  --rd-spruce: #0B3533;       /* darkest brand surface */
+  --rd-teal: #0E6B66;         /* primary action */
+  --rd-teal-600: #0B5653;
+  --rd-teal-400: #3FA197;
+  --rd-glacier: #D8EEEA;      /* tint for selected / soft fills */
+  --rd-mist: #F3F6F5;         /* page background */
+  --rd-line: #DFE6E4;         /* hairlines */
+  --rd-heather: #5A4AAE;      /* accent from the logo, used sparingly */
+  --rd-heather-tint: #ECEAF7;
+
+  /* Remap the original tokens */
+  --color-primary: var(--rd-teal);
+  --color-primary-dark: var(--rd-teal-600);
+  --color-primary-light: #16837A;
+  --color-gray-50: var(--rd-mist);
+
+  --font-family: 'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 22px;
+
+  --shadow-sm: 0 1px 2px rgb(16 32 31 / 0.06);
+  --shadow-md: 0 1px 2px rgb(16 32 31 / 0.04), 0 4px 12px -2px rgb(16 32 31 / 0.08);
+  --shadow-lg: 0 2px 4px rgb(16 32 31 / 0.04), 0 12px 28px -6px rgb(16 32 31 / 0.14);
+  --shadow-xl: 0 24px 48px -12px rgb(16 32 31 / 0.22);
+
+  --header-height: 68px;
+  --max-width: 1200px;
+  --focus-ring: 0 0 0 3px rgb(14 107 102 / 0.28);
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+body {
+  background: var(--rd-mist);
+  color: var(--rd-ink);
+  font-feature-settings: 'ss01' on;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  letter-spacing: -0.02em;
+}
+
+::selection { background: var(--rd-glacier); color: var(--rd-spruce); }
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+/* Onest's tabular figures look gappy at display sizes, so keep proportional digits */
+.av2-hours__row strong { font-variant-numeric: normal; }
+
+/* --------------------------------------------------------------------------
+   Header
+   -------------------------------------------------------------------------- */
+.header {
+  background: rgb(255 255 255 / 0.86);
+  backdrop-filter: saturate(1.4) blur(14px);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid rgb(16 32 31 / 0.07);
+}
+
+.header__logo {
+  gap: 10px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--rd-ink);
+}
+
+.header__logo-img { height: 38px; border-radius: 0; }
+
+.header__nav { gap: 4px; align-items: center; }
+
+.header__nav .nav-link {
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: #465451;
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.header__nav .nav-link:hover { background: var(--rd-mist); color: var(--rd-ink); }
+
+.header__nav .nav-link.active { background: var(--rd-glacier); color: var(--rd-spruce); }
+.header__nav .nav-link.active::after { display: none; }
+
+/* "Вход" is for the clinic team, so it stays quiet; "Запази час" is the one that pops */
+.header__nav .nav-link--admin,
+.header__nav .nav-link--admin:hover {
+  margin-left: 8px;
+  background: transparent;
+  color: #465451 !important;
+  border: 1px solid var(--rd-line);
+}
+
+.header__nav .nav-link--admin:hover { border-color: #C5D0CD; background: #fff; }
+
+.header__nav .nav-link[href="#/booking"] {
+  background: var(--rd-teal);
+  color: #fff;
+}
+
+.header__nav .nav-link[href="#/booking"]:hover,
+.header__nav .nav-link[href="#/booking"].active { background: var(--rd-teal-600); color: #fff; }
+
+.header__menu-btn { border-radius: var(--radius-md); }
+.header__menu-btn span { background: var(--rd-ink); border-radius: 2px; }
+
+.mobile-nav__backdrop { background: rgb(11 53 51 / 0.45); backdrop-filter: blur(2px); }
+
+.mobile-nav__drawer {
+  width: min(320px, 86vw);
+  padding: 28px 16px;
+  gap: 4px;
+  border-radius: 22px 0 0 22px;
+  box-shadow: var(--shadow-xl);
+}
+
+.mobile-nav .nav-link {
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  font-size: 1.05rem;
+  color: var(--rd-ink);
+}
+
+.mobile-nav .nav-link.active { background: var(--rd-glacier); color: var(--rd-spruce); }
+.mobile-nav .nav-link.active::after { display: none; }
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+.btn {
+  border-radius: var(--radius-lg);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  transition: background var(--transition-fast), border-color var(--transition-fast),
+              color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.btn--primary {
+  background: var(--rd-teal);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(11 53 51 / 0.25);
+}
+
+.btn--primary:hover { background: var(--rd-teal-600); color: #fff; }
+
+.btn--lg { padding: 15px 28px; font-size: 1.05rem; border-radius: 14px; }
+
+.btn--ghost {
+  background: #fff;
+  color: var(--rd-ink);
+  border: 1px solid var(--rd-line);
+}
+
+.btn--ghost:hover { border-color: #C5D0CD; color: var(--rd-ink); background: #fff; }
+.btn--ghost svg { color: var(--rd-teal); }
+
+.btn--outline { border-color: var(--rd-line); color: #33403E; background: #fff; }
+.btn--outline:hover { border-color: #C5D0CD; background: var(--rd-mist); }
+
+.btn--secondary {
+  background: #fff;
+  color: #33403E;
+  border: 1px solid var(--rd-line);
+}
+
+.btn--secondary:hover { background: var(--rd-mist); border-color: #C5D0CD; }
+
+.btn--success { background: #23845A; color: #fff; }
+.btn--success:hover { background: #1C6E4A; }
+
+.btn--danger { background: #C24040; color: #fff; }
+.btn--danger:hover { background: #A63434; }
+
+.btn--warning { background: #FBF0D9; color: #7A4A12; border: 1px solid #F3DCA6; }
+.btn--warning:hover { background: #F7E6C0; }
+
+/* --------------------------------------------------------------------------
+   Forms
+   -------------------------------------------------------------------------- */
+.form-group label { color: #33403E; font-weight: 600; font-size: 0.9rem; }
+
+.form-group input,
+.form-group textarea,
+.form-group select,
+.patients-page__search,
+.patient-search__input {
+  border: 1px solid var(--rd-line);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  font-family: inherit;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.form-group input:hover,
+.form-group textarea:hover,
+.form-group select:hover { border-color: #C5D0CD; }
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus,
+.patients-page__search:focus,
+.patient-search__input:focus {
+  outline: none;
+  border-color: var(--rd-teal);
+  box-shadow: var(--focus-ring);
+}
+
+/* --------------------------------------------------------------------------
+   Home page
+   -------------------------------------------------------------------------- */
+.page--home {
+  max-width: none;
+  padding: 0 0 var(--spacing-12);
+}
+
+.page--home > :not(.hero) {
+  max-width: var(--max-width);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+.page--home .hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 72px);
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: clamp(40px, 7vw, 88px) 20px clamp(120px, 14vw, 190px);
+  text-align: left;
+  isolation: isolate;
+}
+
+/* Full-bleed backdrop behind the hero */
+.page--home .hero::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: 0 calc(50% - 50vw);
+  background:
+    radial-gradient(60% 70% at 85% 10%, rgb(90 74 174 / 0.10), transparent 70%),
+    linear-gradient(180deg, #FFFFFF 0%, #EEF5F3 100%);
+}
+
+.hero__text { position: relative; }
+
+.page--home .hero__logo {
+  width: 56px;
+  height: auto;
+  margin: 0 0 28px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.page--home .hero h1 {
+  font-size: clamp(2.3rem, 4.6vw, 3.7rem);
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--rd-ink);
+  margin: 0 0 20px;
+}
+
+/* The brand line wears the logo's own gradient */
+.page--home .hero__brand {
+  display: inline-block;
+  padding-bottom: 0.06em;
+  background: linear-gradient(95deg, var(--rd-teal) 10%, var(--rd-teal-400) 45%, var(--rd-heather) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.page--home .hero__subtitle {
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  line-height: 1.55;
+  color: #465451;
+  max-width: 30ch;
+  margin: 0 0 32px;
+}
+
+.hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.hero__photo {
+  position: relative;
+  margin: 0;
+  justify-self: end;
+  width: min(100%, 500px);
+}
+
+/* Arched frame, like a mountain pass */
+.hero__photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 5.4;
+  object-fit: cover;
+  object-position: 50% 35%;
+  border-radius: 999px 999px 28px 28px;
+  box-shadow: 0 30px 60px -28px rgb(11 53 51 / 0.45);
+}
+
+.hero__photo::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -12px;
+  border-radius: 999px 999px 32px 32px;
+  border: 1.5px solid rgb(14 107 102 / 0.22);
+}
+
+.hero__ridge {
+  position: absolute;
+  z-index: -1;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  bottom: 0;
+  height: clamp(90px, 13vw, 200px);
+  pointer-events: none;
+}
+
+.hero__ridge-far  { fill: #DCEBE7; }
+.hero__ridge-near { fill: var(--rd-mist); }
+.hero__ridge-line { fill: none; stroke: var(--rd-teal-400); stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: 0.55; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__ridge-line {
+    stroke-dasharray: 2400;
+    stroke-dashoffset: 2400;
+    animation: rd-draw 2.4s 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+}
+
+@keyframes rd-draw { to { stroke-dashoffset: 0; } }
+
+/* Hours / address / phone: one band with hairlines, not three loose cards */
+.page--home .info-cards {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin-top: -64px;
+  margin-bottom: 40px;
+}
+
+.page--home .info-cards::before {
+  content: '';
+  position: absolute;
+  inset: 0 20px;
+  z-index: -1;
+  background: #fff;
+  border: 1px solid var(--rd-line);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-lg);
+}
+
+.page--home .info-card {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  grid-template-rows: auto 1fr;
+  column-gap: 14px;
+  align-items: start;
+  text-align: left;
+  padding: 26px 28px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.page--home .info-card + .info-card { border-left: 1px solid var(--rd-line); }
+
+.page--home .info-card__icon {
+  grid-row: 1 / span 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border-radius: 12px;
+  background: var(--rd-glacier);
+  color: var(--rd-teal);
+}
+
+.page--home .info-card__icon svg { width: 22px; height: 22px; }
+
+.page--home .info-card h3 {
+  margin: 0 0 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #5F6E6B;
+  letter-spacing: 0;
+}
+
+.page--home .info-card p {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--rd-ink);
+}
+
+.page--home .info-card a { color: inherit; }
+.page--home .info-card a:hover { color: var(--rd-teal); }
+
+.page--home .eu-strip { border-radius: var(--radius-xl); border-color: var(--rd-line); box-shadow: none; }
+
+@media (max-width: 900px) {
+  .page--home .hero {
+    grid-template-columns: 1fr;
+    padding-top: 32px;
+  }
+  .hero__photo { justify-self: center; width: min(100%, 420px); order: -1; }
+  .hero__photo img { aspect-ratio: 4 / 3.4; border-radius: 200px 200px 24px 24px; }
+  .page--home .hero__logo { display: none; }
+  .hero__photo::before { display: none; }
+  .page--home .info-cards { grid-template-columns: 1fr; margin-top: -40px; }
+  .page--home .info-card + .info-card { border-left: none; border-top: 1px solid var(--rd-line); }
+  .page--home .info-card { padding: 18px 24px; margin: 0 20px; }
+  .page--home .info-cards::before { inset: 0 20px; }
+  .page--home .info-card { margin: 0; padding: 18px 44px; }
+}
+
+@media (max-width: 480px) {
+  .hero__actions .btn { flex: 1 1 100%; }
+  .page--home .info-card { padding: 16px 36px; }
+}
+
+/* SEO content sections that follow the hero (markup lives in the SEO work) */
+.page--home .home-seo { margin-top: 56px; }
+
+.page--home .home-seo h2 {
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  max-width: 28ch;
+  margin-bottom: 16px;
+}
+
+.page--home .home-seo p { color: #465451; max-width: 70ch; line-height: 1.7; }
+
+.page--home .home-services {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--rd-line);
+}
+
+.page--home .home-services > li {
+  padding: 22px 24px 22px 0;
+  border-bottom: 1px solid var(--rd-line);
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.page--home .home-services h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+.page--home .home-services p { font-size: 0.95rem; line-height: 1.6; }
+
+.page--home .home-faq { margin-top: 20px; display: grid; gap: 10px; max-width: 820px; }
+
+.page--home .home-faq details {
+  background: #fff;
+  border: 1px solid var(--rd-line);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  overflow: hidden;
+}
+
+.page--home .home-faq details[open] { border-color: #B3DDD6; }
+
+.page--home .home-faq summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 18px 52px 18px 20px;
+  font-weight: 600;
+  position: relative;
+}
+
+.page--home .home-faq summary::-webkit-details-marker { display: none; }
+
+.page--home .home-faq summary::after {
+  content: '';
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--rd-teal);
+  border-bottom: 2px solid var(--rd-teal);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform var(--transition-fast);
+}
+
+.page--home .home-faq details[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+.page--home .home-faq details > :not(summary) { padding: 0 20px 18px; color: #465451; }
+
+/* --------------------------------------------------------------------------
+   About page — from "night clinic" to bright Rhodope daylight
+   -------------------------------------------------------------------------- */
+.page--about.av2 {
+  background:
+    radial-gradient(900px 480px at 90% -5%, rgb(90 74 174 / 0.08), transparent 70%),
+    linear-gradient(180deg, #FFFFFF 0, #EEF5F3 520px, var(--rd-mist) 900px);
+  color: var(--rd-ink);
+}
+
+.av2__bg, .av2__aurora { display: none; }
+
+.av2-eyebrow {
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--rd-teal);
+  margin-bottom: 8px;
+}
+
+.av2-hero__title { color: var(--rd-ink); font-weight: 800; letter-spacing: -0.035em; }
+
+.av2-grad {
+  background: linear-gradient(95deg, var(--rd-teal) 0%, var(--rd-teal-400) 45%, var(--rd-heather) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.av2-hero__tagline { color: #465451; }
+
+.av2-pill {
+  border-color: #B3DDD6;
+  background: var(--rd-glacier);
+  color: var(--rd-spruce);
+  font-size: 0.85rem;
+}
+
+.av2-btn { border-radius: 14px; font-size: 0.98rem; }
+
+.av2-btn--primary {
+  background: var(--rd-teal);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(11 53 51 / 0.25);
+}
+
+.av2-btn--primary:hover { background: var(--rd-teal-600); color: #fff; transform: none; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(11 53 51 / 0.25); }
+
+.av2-btn--ghost { background: #fff; border: 1px solid var(--rd-line); color: var(--rd-ink); }
+.av2-btn--ghost:hover { background: #fff; border-color: #C5D0CD; color: var(--rd-ink); }
+.av2-btn--ghost svg { color: var(--rd-teal); }
+
+.av2-hero__frame {
+  padding: 0;
+  background: none;
+  border: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.av2-hero__frame::before { display: none; }
+
+.av2-hero__frame img {
+  border-radius: 999px 999px 28px 28px;
+  aspect-ratio: 5 / 5.2;
+  object-fit: cover;
+  object-position: 50% 35%;
+  box-shadow: 0 30px 60px -28px rgb(11 53 51 / 0.45);
+}
+
+.av2-section__title { color: var(--rd-ink); }
+
+.av2-card,
+.av2-service {
+  background: #fff;
+  border: 1px solid var(--rd-line);
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.av2-card:hover { border-color: #C5D0CD; box-shadow: none; }
+
+/* Services read as a list, so they sit on one surface separated by hairlines */
+.av2-services {
+  gap: 0;
+  background: #fff;
+  border: 1px solid var(--rd-line);
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.av2-service {
+  border: none;
+  border-radius: 0;
+  box-shadow: inset -1px -1px 0 var(--rd-line);
+}
+
+.av2-service:hover { transform: none; border-color: transparent; box-shadow: inset -1px -1px 0 var(--rd-line); background: #FAFCFB; }
+
+.av2-service__icon {
+  background: var(--rd-glacier);
+  border: none;
+  color: var(--rd-teal);
+  border-radius: 12px;
+}
+
+.av2-service__name { color: var(--rd-ink); font-size: 0.98rem; }
+
+.av2-doctor__avatar {
+  background: linear-gradient(140deg, var(--rd-teal), var(--rd-heather));
+  box-shadow: none;
+}
+
+.av2-doctor__info strong, .av2-card__title, .av2-contact__row strong, .av2-hours__row strong { color: var(--rd-ink); }
+.av2-doctor__info span, .av2-contact__row span, .av2-hours__row { color: #5F6E6B; }
+.av2-hours__row { border-bottom-color: var(--rd-line); font-size: 0.95rem; }
+
+.av2-doctor__call {
+  border-color: var(--rd-line);
+  color: var(--rd-spruce);
+  background: var(--rd-mist);
+}
+
+.av2-doctor__call:hover { background: var(--rd-glacier); border-color: #B3DDD6; }
+
+.av2-contact__row svg, .av2-maplink { color: var(--rd-teal); }
+.av2-contact__row a strong { color: var(--rd-teal); }
+
+.av2-cta {
+  max-width: var(--max-width);
+  margin: 24px auto 0;
+  padding: 56px 24px 64px;
+  color: #fff;
+  background:
+    radial-gradient(70% 120% at 100% 0%, rgb(90 74 174 / 0.35), transparent 60%),
+    var(--rd-spruce);
+  border-radius: 28px 28px 0 0;
+}
+
+.av2-cta h2 { color: #fff; }
+.av2-cta p { color: #B3DDD6; }
+.av2-cta .av2-btn--primary { background: #fff; color: var(--rd-spruce); }
+.av2-cta .av2-btn--primary:hover { background: var(--rd-glacier); color: var(--rd-spruce); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .av2-section, .av2-cta { animation: none; }
+}
+
+/* --------------------------------------------------------------------------
+   Booking
+   -------------------------------------------------------------------------- */
+.booking-header { text-align: left; }
+.booking-header h1 { font-size: clamp(1.9rem, 3.6vw, 2.6rem); font-weight: 800; letter-spacing: -0.03em; }
+.booking-subtitle { color: #5F6E6B; }
+
+.booking-calendar,
+.booking-slots,
+.booking-form {
+  background: #fff;
+  border: 1px solid var(--rd-line);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-md);
+}
+
+.calendar__nav { border-radius: 999px; }
+.calendar__day { border-radius: 12px; font-weight: 500; }
+.calendar__day--today { box-shadow: inset 0 0 0 1.5px var(--rd-teal); }
+.calendar__day--selected { background: var(--rd-teal); color: #fff; }
+
+.time-slot {
+  border-radius: 12px;
+  border: 1px solid var(--rd-line);
+  font-weight: 600;
+}
+
+.time-slot:hover { border-color: var(--rd-teal); background: var(--rd-glacier); color: var(--rd-spruce); }
+.time-slot--selected { background: var(--rd-teal); border-color: var(--rd-teal); color: #fff; }
+
+.slots-icon { color: var(--rd-teal-400); }
+
+.notify-option { border-radius: var(--radius-lg); }
+.booking-summary { border-radius: var(--radius-lg); background: var(--rd-glacier); border: none; }
+
+/* --------------------------------------------------------------------------
+   Login
+   -------------------------------------------------------------------------- */
+.page--login { background: none; }
+
+.login-card {
+  border: 1px solid var(--rd-line);
+  border-radius: 24px;
+  box-shadow: var(--shadow-xl);
+}
+
+.btn--google { border-radius: var(--radius-lg); border-color: var(--rd-line); font-weight: 600; }
+
+/* --------------------------------------------------------------------------
+   Admin — calm, quick to scan
+   -------------------------------------------------------------------------- */
+.page--admin .admin-header h1 {
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.admin-nav {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 2px;
+  padding: 4px;
+  background: #E6EDEB;
+  border-radius: 14px;
+}
+
+.admin-nav__link {
+  padding: 9px 18px;
+  border-radius: 10px;
+  color: #465451;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.admin-nav__link:hover { color: var(--rd-ink); background: rgb(255 255 255 / 0.5); }
+
+.admin-nav__link.active {
+  background: #fff;
+  color: var(--rd-spruce);
+  box-shadow: 0 1px 2px rgb(16 32 31 / 0.08), 0 2px 8px -2px rgb(16 32 31 / 0.08);
+}
+
+/* Calendar toolbar: one deep spruce bar, white controls */
+.calendar-view__header {
+  background: var(--rd-spruce);
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.calendar-view__title { font-weight: 700; letter-spacing: -0.02em; color: #fff; }
+
+.calendar-view__nav-btn,
+.calendar-view__today-btn,
+.view-selector__btn {
+  background: rgb(255 255 255 / 0.08);
+  border-color: rgb(255 255 255 / 0.18);
+}
+
+.calendar-view__nav-btn:hover,
+.calendar-view__today-btn:hover,
+.view-selector__btn:hover { background: rgb(255 255 255 / 0.18); transform: none; }
+
+.calendar-view__header .btn { border-radius: 10px; }
+.calendar-view__header .btn--success { background: #fff; color: var(--rd-spruce); }
+.calendar-view__header .btn--success:hover { background: var(--rd-glacier); }
+.calendar-view__header .btn--secondary { background: rgb(255 255 255 / 0.08); color: #fff; border-color: rgb(255 255 255 / 0.18); }
+.calendar-view__header .btn--secondary:hover { background: rgb(255 255 255 / 0.18); }
+.calendar-view__header .btn--warning { background-color: rgb(232 169 58 / 0.16) !important; color: #F7DFA9 !important; border: 1px solid rgb(232 169 58 / 0.35); }
+.calendar-view__header .btn--warning:hover { background-color: rgb(232 169 58 / 0.28) !important; }
+
+.view-selector__dropdown, .block-buttons__dropdown { border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); border-color: var(--rd-line); }
+
+/* Pending requests: soft amber panel, neutral cards */
+.pending-requests {
+  background: #FDF8EC;
+  border: 1px solid #F3DCA6;
+  border-left-width: 1px;
+  border-radius: var(--radius-xl);
+}
+
+.pending-requests__header { background: none; }
+
+/* Surfaces in admin: hairline instead of heavy shadow */
+.page--admin .admin-calendar,
+.page--admin .calendar-view,
+.workday-calendar,
+.workday-appointments,
+.workday-finance,
+.patients-page__item,
+.stat-card,
+.summary-card,
+.appointments-list {
+  border: 1px solid var(--rd-line);
+  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-xl);
+}
+
+.workday-appointment {
+  border: 1px solid var(--rd-line);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+
+.workday-appointment:hover { border-color: #B3DDD6; box-shadow: var(--shadow-sm); transform: none; }
+
+.workday-section-header { border-bottom-color: var(--rd-line) !important; }
+
+/* Patients list */
+.patients-page__item { padding: 18px 20px; transition: border-color var(--transition-fast); }
+.patients-page__item:hover { border-color: #C5D0CD; }
+.patients-page__name { font-weight: 700; font-size: 1.05rem; }
+.patients-page__phone { font-weight: 600; color: var(--rd-teal); }
+
+.patients-page__btn {
+  border-radius: 10px;
+  border: 1px solid var(--rd-line);
+  background: #fff;
+  font-weight: 600;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.patients-page__btn:hover { background: var(--rd-mist); border-color: #C5D0CD; }
+.patients-page__btn--danger:hover { background: #FBE4E2; border-color: #F2C4C0; }
+
+/* Dashboard period chips (inline styles come from the template and app.js) */
+.dashboard-period-selector .period-btn {
+  padding: 10px 20px !important;
+  font-size: 0.95rem !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--rd-line) !important;
+  background: #fff !important;
+  color: #465451 !important;
+  box-shadow: none !important;
+}
+
+.dashboard-period-selector .period-btn.active {
+  background: var(--rd-spruce) !important;
+  border-color: var(--rd-spruce) !important;
+  color: #fff !important;
+}
+
+/* --------------------------------------------------------------------------
+   Modals and toasts
+   -------------------------------------------------------------------------- */
+.modal__backdrop { background: rgb(11 53 51 / 0.42); backdrop-filter: blur(3px); }
+
+.modal__content {
+  border-radius: 22px;
+  border: 1px solid rgb(16 32 31 / 0.06);
+  box-shadow: var(--shadow-xl);
+}
+
+.modal__header { border-bottom-color: var(--rd-line); }
+.modal__title { font-weight: 700; letter-spacing: -0.02em; }
+.modal__close { border-radius: 999px; }
+.modal__footer { border-top-color: var(--rd-line); }
+
+.toast {
+  border-radius: 14px;
+  box-shadow: var(--shadow-xl);
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+@media (max-width: 768px) {
+  .week-view__mobile-nav { background: var(--rd-glacier); box-shadow: none; color: var(--rd-spruce); }
+  .week-view__mobile-nav * { color: var(--rd-spruce); }
+}
+
+/* --------------------------------------------------------------------------
+   Display type — Cormorant Garamond, close to the calligraphic italic of the
+   "Родопи Дент" sign at the reception. Public pages only; the admin keeps
+   Onest so it stays quick to scan.
+   -------------------------------------------------------------------------- */
+:root { --font-display: 'Cormorant Garamond', 'Georgia', serif; }
+
+.header__logo-text,
+.page--home .hero h1,
+.av2-hero__title,
+.av2-section__title,
+.av2-cta h2,
+.booking-header h1,
+.page--home .home-seo h2,
+.page--eu h1,
+.page--eu h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* The brand name itself is set in the italic, like the sign */
+.header__logo-text,
+.page--home .hero__brand,
+.av2-hero__title {
+  font-style: italic;
+  font-weight: 700;
+}
+
+.header__logo-text { font-size: 1.55rem; line-height: 1; color: var(--rd-spruce); }
+
+.page--home .hero h1 {
+  font-size: clamp(2.9rem, 5.6vw, 4.6rem);
+  line-height: 0.98;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.page--home .hero__brand { font-size: 1.12em; padding-right: 0.08em; }
+
+.av2-hero__title { font-size: clamp(3rem, 6.4vw, 4.8rem); letter-spacing: -0.01em; }
+.av2-grad { padding-right: 0.08em; }
+.av2-section__title, .av2-cta h2 { font-size: clamp(1.9rem, 3.6vw, 2.6rem); }
+.booking-header h1 { font-size: clamp(2.3rem, 4.2vw, 3.1rem); }
+
+/* Room for the descenders of "д" and "р" in the italic: text with a
+   background-clip gradient is cut off at the bottom of its own box */
+.page--home .hero__brand,
+.av2-grad {
+  display: inline-block;
+  padding-bottom: 0.22em;
+  margin-bottom: -0.16em;
+  line-height: 1.05;
+}
+
+/* SEO sections on the home page: left-aligned like the hero, services as
+   a quiet grid of white tiles */
+.page--home .home-seo__title,
+.page--home .home-seo__lead,
+.page--home .home-seo__more { text-align: left; margin-left: 0; }
+
+.page--home .home-seo h2.home-seo__title { max-width: none; font-size: clamp(1.9rem, 3.4vw, 2.6rem); margin-bottom: 18px; }
+.page--home .home-seo__lead { max-width: 68ch; font-size: 1.08rem; }
+
+.page--home .home-services { gap: 12px; border-top: none; margin-top: 0; }
+
+.page--home .home-services > li.home-service {
+  padding: 22px;
+  background: #fff;
+  border: 1px solid var(--rd-line);
+  border-radius: var(--radius-xl);
+}
+
+.page--home .home-services > li.home-service:hover { border-color: #B3DDD6; box-shadow: none; }
+.page--home .home-service p { color: #5F6E6B; }
+
+.page--home .home-faq { margin: 0; max-width: 820px; }
+.page--home .home-faq details { padding: 0; }
+.page--home .home-faq summary { display: block; }
+.page--home .home-faq details[open] summary::after { content: ''; }
+.page--home .home-faq details > p { margin: 0; }

@@ -40,7 +40,7 @@
 }
 
 .home-service:hover {
-  border-color: var(--color-primary, #2563eb);
+  border-color: var(--color-primary, #0E6B66);
   box-shadow: var(--shadow-md, 0 4px 12px rgba(0,0,0,.08));
 }
 
@@ -63,7 +63,7 @@
 }
 
 .home-seo a {
-  color: var(--color-primary, #2563eb);
+  color: var(--color-primary, #0E6B66);
   font-weight: 500;
 }
 
@@ -95,7 +95,7 @@
 
 .home-faq summary::after {
   content: '+';
-  color: var(--color-primary, #2563eb);
+  color: var(--color-primary, #0E6B66);
   font-weight: 700;
 }
 
