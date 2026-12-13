@@ -21,6 +21,7 @@
 | `14-calendar-delete.json` | `/webhook/calendar-delete` | DELETE | 📅 Календар - изтрива събитие |
 | `15-public-slots.json` | `/webhook/public-slots` | GET | ✅ **АКТИВЕН** - свободни часове от Calendar |
 | `16-public-booking.json` | `/webhook/public-booking` | POST | ✅ **АКТИВЕН** - резервация в Calendar + Telegram |
+| `28-admin-login.json` | `/webhook/admin-login` | POST | 🔒 Вход на администратор: проверява Google токена и връща сесия за 30 дни |
 
 ---
 
@@ -60,6 +61,43 @@
 1. Settings → Credentials → Add Credential
 2. Избери "Twilio API"
 3. Въведи Account SID, Auth Token и Phone Number
+
+---
+
+## 🔒 Защита на админ webhook-ите (сесия за администратор)
+
+Админ webhook-ите (03, 04, 05, 06a–d, 11–14, 17, 19, 22–27) приемат заявки само с валидна сесия
+от `/webhook/admin-login`. Публичните 15 и 16 (резервации) остават отворени. Всички активни
+webhook-и приемат заявки от браузър само от `https://rodopident.com`.
+
+**Как работи:**
+1. Админът влиза с Google в сайта. Сайтът праща Google токена на `28-admin-login.json`.
+2. n8n проверява токена при Google (Client ID, потвърден имейл, срок) и дали имейлът е в списъка
+   с администратори. Списъкът е в възела **Check Admin Account** и трябва да съвпада с `ALLOWED_ADMINS` в `js/auth.js`.
+3. n8n връща собствен подписан токен (сесия), валиден **30 дни**. Сайтът го праща при всяка заявка.
+4. Всеки админ workflow проверява токена във възела **Verify Session**. При липсващ, грешен или изтекъл
+   токен връща 401 и сайтът показва отново входа с Google.
+5. Вътрешните извиквания между workflow-ите (10 и 18 → send-sms; 12, 13 и 16 → patients-upsert)
+   подписват кратък токен (5 минути) във възела **Sign Internal Token**.
+
+**Настройка (еднократно, преди да импортираш файловете):**
+1. Settings → Credentials → Add Credential → **JWT Auth**.
+   - Name: `Rodopi Admin Session` (точно така, за да се върже автоматично при импорт)
+   - Key Type: **Passphrase**, Algorithm: **HS256**
+   - Secret: дълъг случаен низ (поне 32 знака), напр. от `openssl rand -base64 48`. Не го слагай в репото.
+2. Импортирай `28-admin-login.json` и го активирай.
+3. Импортирай наново променените workflow-и (03, 04, 05, 06a–d, 10–19, 22–27) върху старите
+   и провери, че всички JWT възли (Verify Session, Sign Internal Token, Create Session) сочат към `Rodopi Admin Session`.
+4. Деактивирай старите 01, 02 и 09. Те не са защитени, а 02 и 09 ползват един и същ адрес.
+
+**Изход на всички устройства:** смени Secret-а на `Rodopi Admin Session`. Всички сесии стават невалидни
+и админите трябва да влязат отново с Google.
+
+**Бърза проверка след качване:**
+```
+curl -i https://n8n.simeontsvetanovn8nworkflows.site/webhook/finance-webhook
+```
+Трябва да върне `401`, а не данни.
 
 ---
 

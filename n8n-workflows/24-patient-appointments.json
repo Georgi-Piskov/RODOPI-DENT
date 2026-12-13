@@ -7,7 +7,7 @@
         "path": "patient-appointments",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "*"
+          "allowedOrigins": "https://rodopident.com"
         }
       },
       "id": "webhook",
@@ -31,7 +31,10 @@
       "parameters": {
         "conditions": {
           "boolean": [
-            { "value1": "={{ $json.skip }}", "value2": false }
+            {
+              "value1": "={{ $json.skip }}",
+              "value2": false
+            }
           ]
         }
       },
@@ -97,7 +100,10 @@
         "options": {
           "responseHeaders": {
             "entries": [
-              { "name": "Access-Control-Allow-Origin", "value": "*" }
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "https://rodopident.com"
+              }
             ]
           }
         }
@@ -107,29 +113,163 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [1100, 0]
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ String($json.headers.authorization || '').replace(/^Bearer\\s+/i, '').trim() }}",
+        "options": {
+          "algorithm": "HS256"
+        }
+      },
+      "id": "32b9c231-1ce3-59a6-90e1-f885878dc46e",
+      "name": "Verify Session",
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [0, 300],
+      "credentials": {
+        "jwtAuth": {
+          "id": "",
+          "name": "Rodopi Admin Session"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Сесията е валидна: подаваме оригиналната заявка нататък непроменена\nreturn [{ json: $('Webhook').first().json, pairedItem: { item: 0 } }];"
+      },
+      "id": "2387ad98-a2e4-5e0a-8cc3-4776cb4ef0cb",
+      "name": "Restore Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 240]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: false, error: 'UNAUTHORIZED', message: 'Невалидна или изтекла сесия' }) }}",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "https://rodopident.com"
+              }
+            ]
+          }
+        }
+      },
+      "id": "fb763a0e-6930-50e2-baab-42c1f26dfb2d",
+      "name": "Respond Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [220, 420]
     }
   ],
   "connections": {
     "Webhook": {
-      "main": [[{ "node": "Parse Parameters", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Verify Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Parse Parameters": {
-      "main": [[{ "node": "Is Valid?", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Is Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Is Valid?": {
       "main": [
-        [{ "node": "Get Calendar Events", "type": "main", "index": 0 }],
-        [{ "node": "Empty Result", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Get Calendar Events",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Empty Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Get Calendar Events": {
-      "main": [[{ "node": "Filter & Transform", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Filter & Transform",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Filter & Transform": {
-      "main": [[{ "node": "Respond", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Empty Result": {
-      "main": [[{ "node": "Respond", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Session": {
+      "main": [
+        [
+          {
+            "node": "Restore Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Unauthorized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore Request": {
+      "main": [
+        [
+          {
+            "node": "Parse Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
