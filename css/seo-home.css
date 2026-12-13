@@ -1,0 +1,108 @@
+/* Начална страница: SEO съдържание (въведение, услуги, ЧЗВ).
+   Отделен файл, за да не се смесва с основния дизайн в main.css. */
+
+.home-seo {
+  margin-top: var(--spacing-12, 3rem);
+}
+
+.home-seo__title {
+  font-size: var(--font-size-2xl, 1.5rem);
+  line-height: 1.25;
+  color: var(--color-gray-800, #1f2937);
+  margin: 0 0 var(--spacing-4, 1rem);
+  text-align: center;
+}
+
+.home-seo__lead {
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
+  font-size: var(--font-size-lg, 1.125rem);
+  line-height: 1.7;
+  color: var(--color-gray-600, #4b5563);
+}
+
+.home-services {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--spacing-4, 1rem);
+}
+
+.home-service {
+  background: var(--color-white, #fff);
+  border: 1px solid var(--color-gray-200, #e5e7eb);
+  border-radius: var(--radius-xl, 16px);
+  padding: var(--spacing-5, 1.25rem);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.home-service:hover {
+  border-color: var(--color-primary, #0E6B66);
+  box-shadow: var(--shadow-md, 0 4px 12px rgba(0,0,0,.08));
+}
+
+.home-service h3 {
+  font-size: var(--font-size-base, 1rem);
+  color: var(--color-gray-800, #1f2937);
+  margin: 0 0 var(--spacing-2, .5rem);
+}
+
+.home-service p {
+  font-size: var(--font-size-sm, .875rem);
+  color: var(--color-gray-500, #6b7280);
+  margin: 0;
+  line-height: 1.55;
+}
+
+.home-seo__more {
+  text-align: center;
+  margin-top: var(--spacing-6, 1.5rem);
+}
+
+.home-seo a {
+  color: var(--color-primary, #0E6B66);
+  font-weight: 500;
+}
+
+.home-faq {
+  max-width: 760px;
+  margin: 0 auto;
+  display: grid;
+  gap: var(--spacing-3, .75rem);
+}
+
+.home-faq details {
+  background: var(--color-white, #fff);
+  border: 1px solid var(--color-gray-200, #e5e7eb);
+  border-radius: var(--radius-lg, 12px);
+  padding: var(--spacing-4, 1rem) var(--spacing-5, 1.25rem);
+}
+
+.home-faq summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-gray-800, #1f2937);
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.home-faq summary::-webkit-details-marker { display: none; }
+
+.home-faq summary::after {
+  content: '+';
+  color: var(--color-primary, #0E6B66);
+  font-weight: 700;
+}
+
+.home-faq details[open] summary::after { content: '–'; }
+
+.home-faq details p {
+  margin: var(--spacing-3, .75rem) 0 0;
+  color: var(--color-gray-600, #4b5563);
+  line-height: 1.65;
+}

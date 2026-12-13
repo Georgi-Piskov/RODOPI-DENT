@@ -85,10 +85,10 @@ const CONFIG = {
   
   // Status colors (for UI)
   STATUS_COLORS: {
-    pending: '#fbbf24',
-    confirmed: '#22c55e',
-    completed: '#3b82f6',
-    cancelled: '#ef4444'
+    pending: '#E8A93A',
+    confirmed: '#2E9D6A',
+    completed: '#16837A',
+    cancelled: '#D64545'
   },
   
   // Status labels in Bulgarian
