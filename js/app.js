@@ -447,6 +447,11 @@ const App = {
       form.hidden = true;
     } else {
       Utils.showToast(response.message || 'Грешка при резервацията', 'error');
+      if (response.error === 'TIMEOUT') {
+        // The booking may already exist on the server — don't invite a second submit.
+        submitBtn.textContent = 'Заявката може да е приета — обадете се в кабинета';
+        return;
+      }
       submitBtn.disabled = false;
       submitBtn.textContent = 'Потвърди резервацията';
     }
