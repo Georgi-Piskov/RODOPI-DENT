@@ -1042,3 +1042,12 @@ h1, h2, h3, h4 {
   }
   .page--home .home-service__icon { grid-row: 1 / span 2; margin: 0; }
 }
+
+/* Doctors' portraits instead of initials */
+.av2-doctor__avatar--photo {
+  width: 76px;
+  height: 76px;
+  object-fit: cover;
+  background: var(--rd-glacier);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px #B3DDD6;
+}
