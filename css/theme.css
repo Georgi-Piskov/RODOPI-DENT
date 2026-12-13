@@ -888,3 +888,48 @@ h1, h2, h3, h4 {
   .week-view__mobile-nav { background: var(--rd-glacier); box-shadow: none; color: var(--rd-spruce); }
   .week-view__mobile-nav * { color: var(--rd-spruce); }
 }
+
+/* --------------------------------------------------------------------------
+   Display type — Cormorant Garamond, close to the calligraphic italic of the
+   "Родопи Дент" sign at the reception. Public pages only; the admin keeps
+   Onest so it stays quick to scan.
+   -------------------------------------------------------------------------- */
+:root { --font-display: 'Cormorant Garamond', 'Georgia', serif; }
+
+.header__logo-text,
+.page--home .hero h1,
+.av2-hero__title,
+.av2-section__title,
+.av2-cta h2,
+.booking-header h1,
+.page--home .home-seo h2,
+.page--eu h1,
+.page--eu h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* The brand name itself is set in the italic, like the sign */
+.header__logo-text,
+.page--home .hero__brand,
+.av2-hero__title {
+  font-style: italic;
+  font-weight: 700;
+}
+
+.header__logo-text { font-size: 1.55rem; line-height: 1; color: var(--rd-spruce); }
+
+.page--home .hero h1 {
+  font-size: clamp(2.9rem, 5.6vw, 4.6rem);
+  line-height: 0.98;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.page--home .hero__brand { font-size: 1.12em; padding-right: 0.08em; }
+
+.av2-hero__title { font-size: clamp(3rem, 6.4vw, 4.8rem); letter-spacing: -0.01em; }
+.av2-grad { padding-right: 0.08em; }
+.av2-section__title, .av2-cta h2 { font-size: clamp(1.9rem, 3.6vw, 2.6rem); }
+.booking-header h1 { font-size: clamp(2.3rem, 4.2vw, 3.1rem); }
