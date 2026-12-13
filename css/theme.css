@@ -413,6 +413,7 @@ h1, h2, h3, h4 {
 
 .page--home .info-card__icon svg { width: 22px; height: 22px; }
 
+.page--home .info-card h2,
 .page--home .info-card h3 {
   margin: 0 0 4px;
   font-size: 0.85rem;
@@ -1092,3 +1093,219 @@ h1, h2, h3, h4 {
   font-size: 0.85rem;
   font-weight: 600;
 }
+
+/* ==========================================================================
+   UX & accessibility pass (Dec 2026)
+   ========================================================================== */
+
+/* Skip link: hidden until a keyboard user tabs to it */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background: var(--rd-spruce);
+  color: #fff;
+  font-weight: 600;
+  transform: translateY(-160%);
+  transition: transform 0.15s ease;
+}
+.skip-link:focus { transform: translateY(0); color: #fff; }
+
+.main:focus,
+.main:focus-visible,
+.booking-confirmation h2:focus { outline: none; box-shadow: none; }
+
+/* Anchored content (booking form, slots) should not hide under the fixed header */
+.booking-form,
+.booking-slots { scroll-margin-top: calc(var(--header-height) + 16px); }
+
+/* Mobile drawer: close button, contact block, quiet team login */
+body.is-menu-open { overflow: hidden; }
+
+.mobile-nav__drawer { overflow-y: auto; }
+
+.mobile-nav__close {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -12px -4px 4px 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--rd-mist);
+  color: var(--rd-ink);
+  cursor: pointer;
+}
+.mobile-nav__close:hover { background: var(--rd-glacier); }
+
+.mobile-nav__contact {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rd-line);
+}
+.mobile-nav__contact .btn { justify-content: center; }
+.mobile-nav__contact .btn--primary { color: #fff; }
+
+.mobile-nav__hours {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: #5F6E6B;
+  text-align: center;
+}
+
+.mobile-nav .nav-link--team {
+  margin-top: auto;
+  font-size: 0.9rem;
+  color: #5F6E6B;
+}
+
+/* Booking calendar days are buttons now: reset native button look */
+button.calendar__day {
+  width: 100%;
+  padding: 0;
+  font-family: inherit;
+  line-height: 1;
+}
+button.calendar__day:disabled { cursor: not-allowed; }
+.calendar__nav:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* Slot loading / error states */
+.slots-loading { text-align: center; padding: 24px 0; }
+.slots-error { text-align: center; padding: 12px 0; }
+.slots-error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+/* Form hint under a field */
+.form-hint--below {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: #5F6E6B;
+}
+
+.form-group input[aria-invalid="true"] {
+  border-color: #C0392B;
+  box-shadow: 0 0 0 3px rgb(192 57 43 / 0.15);
+}
+
+/* Fieldset legend sat on the border and wrapped awkwardly on phones */
+.notify-choice legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 8px;
+  line-height: 1.35;
+}
+.notify-choice legend + * { clear: both; }
+
+/* Contrast fixes (WCAG AA) */
+.av2-hours__row--off { opacity: 1; }
+.av2-hours__row--off > span,
+.av2-hours__row--off > strong { color: #5F6E6B; }
+.login-note { color: #5F6E6B; }
+
+/* Links inside running text must not rely on colour alone */
+.privacy p a,
+.privacy li a,
+.home-seo p a,
+.booking-confirmation__note a,
+.text-muted a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* EU page title wrapped into five short lines on desktop */
+.eu-hero__title { max-width: 34ch; }
+
+/* Site footer */
+.site-footer {
+  margin-top: 48px;
+  background: #fff;
+  border-top: 1px solid var(--rd-line);
+  color: #465451;
+  font-size: 0.92rem;
+}
+body.is-admin .site-footer { display: none; }
+
+.site-footer__inner {
+  max-width: var(--max-width, 1200px);
+  margin: 0 auto;
+  padding: 40px 24px 28px;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 1fr;
+  gap: 28px;
+}
+
+.site-footer__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.35rem;
+  color: var(--rd-spruce);
+}
+.site-footer__logo img { width: 28px; height: auto; }
+.site-footer__brand p { margin: 10px 0 0; }
+
+.site-footer__title {
+  margin: 0 0 10px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rd-ink);
+}
+
+.site-footer address { font-style: normal; line-height: 1.9; }
+.site-footer p { margin: 0; line-height: 1.7; }
+.site-footer a { color: #33403E; }
+.site-footer a:hover { color: var(--rd-teal); text-decoration: underline; }
+
+.site-footer__links { list-style: none; margin: 0; padding: 0; line-height: 1.9; }
+
+.site-footer__bottom {
+  max-width: var(--max-width, 1200px);
+  margin: 0 auto;
+  padding: 16px 24px 24px;
+  border-top: 1px solid var(--rd-line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: #5F6E6B;
+}
+.site-footer__team { color: #5F6E6B !important; }
+
+@media (max-width: 900px) {
+  .site-footer__inner { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .site-footer__inner { grid-template-columns: 1fr; gap: 22px; padding-top: 32px; }
+}
+
+.slots-placeholder p { color: #5F6E6B; }
+/* On phones the empty "pick a date" box under the calendar is just noise */
+@media (max-width: 768px) {
+  .booking-slots:has(.slots-placeholder) { padding: 16px; }
+  .slots-placeholder { padding: 8px 0; min-height: 0; }
+  .slots-placeholder .slots-icon { display: none; }
+}
+.booking-confirmation__row { gap: 12px; }
+.booking-confirmation__row .value { text-align: right; }

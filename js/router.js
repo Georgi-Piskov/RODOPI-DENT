@@ -59,7 +59,11 @@ const Router = {
     }
     
     // Update current route
+    const previousPath = this.currentRoute?.path;
     this.currentRoute = { path, query, params };
+
+    // Admin screens are an app, not a page: no public footer there
+    document.body.classList.toggle('is-admin', path.startsWith('/admin'));
     
     // Update active nav links
     this.updateNavLinks(path);
@@ -67,9 +71,24 @@ const Router = {
     // Execute handler
     try {
       await handler({ path, query, params });
+      if (previousPath !== undefined && previousPath !== path) {
+        this.onPageChange();
+      }
     } catch (error) {
       console.error('Route error:', error);
       this.showError('Грешка при зареждане на страницата');
+    }
+  },
+
+  /**
+   * After moving to another page: start at the top (like a normal link) and
+   * move keyboard / screen-reader focus to the new content.
+   */
+  onPageChange() {
+    window.scrollTo(0, 0);
+    const main = document.getElementById('main-content');
+    if (main && !main.contains(document.activeElement)) {
+      main.focus({ preventScroll: true });
     }
   },
 
