@@ -6161,3 +6161,85 @@ button {
     padding: var(--spacing-3) var(--spacing-4);
   }
 }
+
+/* Съгласие за лични данни във формата за записване */
+.consent-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-3);
+  margin: var(--spacing-4) 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--color-gray-700, #374151);
+  cursor: pointer;
+}
+
+.consent-check input[type="checkbox"] {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  cursor: pointer;
+  accent-color: var(--color-primary, #3b82f6);
+}
+
+.consent-check a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+/* Страница „Политика за поверителност“ */
+.page--privacy {
+  max-width: 820px;
+}
+
+.privacy {
+  background: var(--color-white);
+  padding: var(--spacing-6);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  line-height: 1.6;
+  color: var(--color-gray-700, #374151);
+}
+
+.privacy h1 {
+  margin-bottom: var(--spacing-2);
+}
+
+.privacy h2 {
+  font-size: 1.15rem;
+  margin: var(--spacing-6) 0 var(--spacing-2);
+  color: var(--color-gray-900, #111827);
+}
+
+.privacy p,
+.privacy ul {
+  margin-bottom: var(--spacing-3);
+}
+
+.privacy ul {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.privacy li {
+  margin-bottom: var(--spacing-1);
+}
+
+.privacy a {
+  color: var(--color-primary);
+}
+
+.privacy__updated {
+  font-size: 0.85rem;
+  color: var(--color-gray-500);
+}
+
+.privacy__back {
+  margin-top: var(--spacing-6);
+  text-align: center;
+}
+
+.privacy__back a.btn {
+  color: var(--color-white);
+}
