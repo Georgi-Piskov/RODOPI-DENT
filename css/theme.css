@@ -943,3 +943,30 @@ h1, h2, h3, h4 {
   margin-bottom: -0.16em;
   line-height: 1.05;
 }
+
+/* SEO sections on the home page: left-aligned like the hero, services as
+   a quiet grid of white tiles */
+.page--home .home-seo__title,
+.page--home .home-seo__lead,
+.page--home .home-seo__more { text-align: left; margin-left: 0; }
+
+.page--home .home-seo h2.home-seo__title { max-width: none; font-size: clamp(1.9rem, 3.4vw, 2.6rem); margin-bottom: 18px; }
+.page--home .home-seo__lead { max-width: 68ch; font-size: 1.08rem; }
+
+.page--home .home-services { gap: 12px; border-top: none; margin-top: 0; }
+
+.page--home .home-services > li.home-service {
+  padding: 22px;
+  background: #fff;
+  border: 1px solid var(--rd-line);
+  border-radius: var(--radius-xl);
+}
+
+.page--home .home-services > li.home-service:hover { border-color: #B3DDD6; box-shadow: none; }
+.page--home .home-service p { color: #5F6E6B; }
+
+.page--home .home-faq { margin: 0; max-width: 820px; }
+.page--home .home-faq details { padding: 0; }
+.page--home .home-faq summary { display: block; }
+.page--home .home-faq details[open] summary::after { content: ''; }
+.page--home .home-faq details > p { margin: 0; }
