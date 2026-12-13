@@ -65,8 +65,8 @@ const App = {
     Router.register('/admin', () => this.renderAdminLogin());
     Router.register('/admin/login', () => this.renderAdminLogin());
     Router.register('/admin/dashboard', Router.requireAuth(async () => await this.renderDashboard()));
-    Router.register('/admin/workday', Router.requireAuth(async () => await this.renderWorkday()));
-    Router.register('/admin/calendar', Router.requireAuth(async () => await this.renderCalendarPage()));
+    Router.register('/admin/workday', Router.requireAuth(async (ctx) => await this.renderWorkday(ctx)));
+    Router.register('/admin/calendar', Router.requireAuth(async (ctx) => await this.renderCalendarPage(ctx)));
     Router.register('/admin/finance', Router.requireAuth(async () => await this.renderWorkday())); // Redirect to workday
     Router.register('/admin/patients', Router.requireAuth(async () => await this.renderPatientsPage()));
     // Settings page was never wired to a backend - send old links to the calendar
@@ -77,6 +77,18 @@ const App = {
    * Setup global event listeners
    */
   setupEventListeners() {
+    // Esc closes the top-most open modal (admin forms)
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const open = [...document.querySelectorAll('.modal')].filter(m => !m.hidden && getComputedStyle(m).display !== 'none');
+      const modal = open[open.length - 1];
+      if (!modal) return;
+      if (modal.id === 'event-modal' && window.Calendar) Calendar.closeEventModal();
+      else if (modal.id === 'patient-search-modal' && window.Calendar) Calendar.closePatientSearch();
+      else if (modal.id === 'duration-modal' || modal.id === 'edit-finance-modal') modal.remove();
+      else this.closeModal(modal.id);
+    });
+
     // Mobile menu toggle
     const menuToggle = document.getElementById('menu-toggle');
     const mobileNav = document.getElementById('mobile-nav');
@@ -1233,7 +1245,7 @@ const App = {
    * Setup admin navigation
    */
   setupAdminNav() {
-    const currentPath = window.location.hash.slice(1);
+    const currentPath = window.location.hash.slice(1).split('?')[0];
     document.querySelectorAll('.admin-nav__link').forEach(link => {
       const href = link.getAttribute('href')?.replace('#', '');
       link.classList.toggle('active', href === currentPath);
@@ -1287,7 +1299,7 @@ const App = {
   /**
    * Render Google Calendar page with day/week/month views
    */
-  async renderCalendarPage() {
+  async renderCalendarPage({ query = {} } = {}) {
     const main = document.getElementById('main-content');
     
     main.innerHTML = `
@@ -1312,7 +1324,20 @@ const App = {
     // Initialize full calendar view
     const container = document.getElementById('calendar-container');
     if (container && window.Calendar) {
-      await Calendar.render(container, 'week');
+      // Deep link from another page, e.g. "📅 Нов час" on a patient card
+      if (query.date && /^\d{4}-\d{2}-\d{2}$/.test(query.date)) {
+        const [y, m, d] = query.date.split('-').map(Number);
+        Calendar.currentDate = new Date(y, m - 1, d);
+      }
+      await Calendar.render(container);
+      if (query.new) {
+        Calendar.openEventModal(null, query.date || null, null, 0, {
+          patientName: query.name || '',
+          patientPhone: query.phone || ''
+        });
+        // Drop the query so a refresh does not reopen the form
+        history.replaceState(null, '', '#/admin/calendar');
+      }
     }
   },
 
@@ -1427,6 +1452,7 @@ const App = {
             `).join('') : '<span class="patients-page__date">няма телефон</span>'}
           </div>
           <div class="patients-page__actions">
+            <button type="button" class="patients-page__btn patients-page__btn--primary" data-action="book">➕ Нов час</button>
             <button type="button" class="patients-page__btn" data-action="visits">📅 Часове</button>
             <button type="button" class="patients-page__btn" data-action="edit">✏️ Редактирай</button>
             <button type="button" class="patients-page__btn patients-page__btn--danger" data-action="delete">🗑️ Изтрий</button>
@@ -1440,6 +1466,10 @@ const App = {
       const card = btn.closest('.patients-page__item');
       const patient = shown[Number(card.dataset.index)];
       btn.addEventListener('click', () => {
+        if (btn.dataset.action === 'book') {
+          const params = new URLSearchParams({ new: '1', name: patient.name, phone: patient.rows.find(r => r.phone)?.phone || '' });
+          Router.navigate(`/admin/calendar?${params.toString()}`);
+        }
         if (btn.dataset.action === 'visits') this.togglePatientVisits(btn, patient.name);
         if (btn.dataset.action === 'edit') this.openPatientEditor(card, patient);
         if (btn.dataset.action === 'delete') this.deletePatientCard(patient);
@@ -1583,9 +1613,10 @@ const App = {
   /**
    * Render combined Workday page (Calendar + Finance)
    */
-  async renderWorkday() {
+  async renderWorkday({ query = {} } = {}) {
     const main = document.getElementById('main-content');
     const today = Utils.today();
+    const startDate = /^\d{4}-\d{2}-\d{2}$/.test(query.date || '') ? query.date : today;
     
     main.innerHTML = `
       <div class="page page--admin page--workday">
@@ -1617,8 +1648,11 @@ const App = {
           
           <!-- Center: Day Appointments -->
           <div class="workday-appointments">
-            <div class="workday-section-header">
-              <h3 id="appointments-date-title">Пациенти за ${Utils.formatDateBG(today)}</h3>
+            <div class="workday-section-header workday-day-nav">
+              <button type="button" class="workday-day-nav__btn" id="workday-prev-day" title="Предишен работен ден">◀</button>
+              <h3 id="appointments-date-title">Пациенти за ${Utils.formatDateBG(startDate)}</h3>
+              <button type="button" class="workday-day-nav__btn" id="workday-next-day" title="Следващ работен ден">▶</button>
+              <button type="button" class="workday-day-nav__today" id="workday-today">Днес</button>
             </div>
             <div id="day-appointments-list" class="appointments-list">
               <p class="text-muted">Зареждане...</p>
@@ -1683,7 +1717,10 @@ const App = {
           
           <div id="income-patient-input-group" class="form-group" style="margin-bottom:12px;">
             <label style="font-weight:600;">👤 Име на пациент</label>
-            <input type="text" id="income-patient-input" name="patientNameInput" placeholder="Въведете име на пациент..." style="width:100%;padding:10px 12px;border:2px solid #e2e8f0;border-radius:8px;font-size:14px;">
+            <div class="name-autocomplete">
+              <input type="text" id="income-patient-input" name="patientNameInput" placeholder="Въведете име на пациент..." autocomplete="off" style="width:100%;padding:10px 12px;border:2px solid #e2e8f0;border-radius:8px;font-size:14px;">
+              <div class="name-autocomplete__list" id="income-name-suggestions" hidden></div>
+            </div>
           </div>
           
           <!-- Tabs for NHIF / Custom -->
@@ -1705,6 +1742,8 @@ const App = {
               
               <div class="form-group">
                 <label>НЗОК Услуги <small>(изберете една или повече)</small></label>
+                <input type="search" id="nhif-services-filter" class="nhif-filter" placeholder="🔍 Код или име (напр. 301, екстракция)..." autocomplete="off">
+                <div id="nhif-recent-services" class="quick-chips"></div>
                 <div id="nhif-services-container" class="nhif-services-list">
                   <p class="text-muted">Зареждане на услуги...</p>
                 </div>
@@ -1796,7 +1835,7 @@ const App = {
             
             <div class="form-actions">
               <button type="button" class="btn btn--secondary" onclick="App.closeModal('income-modal')">Отказ</button>
-              <button type="submit" class="btn btn--success">💾 Запази</button>
+              <button type="submit" class="btn btn--success" id="income-submit-btn">💾 Запази</button>
             </div>
           </form>
         </div>
@@ -1843,7 +1882,7 @@ const App = {
             <input type="hidden" name="date" value="${today}">
             <div class="form-actions">
               <button type="button" class="btn btn--secondary" onclick="App.closeModal('expense-modal')">Отказ</button>
-              <button type="submit" class="btn btn--danger">💾 Запази</button>
+              <button type="submit" class="btn btn--danger" id="expense-submit-btn">💾 Запази</button>
             </div>
           </form>
         </div>
@@ -1886,11 +1925,45 @@ const App = {
     this.setupLogout();
     this.setupAdminNav();
     this.setupWorkdayListeners();
-    this.initAdminCalendar();
-    
-    // Store current selected date and load NHIF prices
-    this.selectedDate = today;
-    this.loadNHIFPrices();
+
+    // Debts do not depend on the day - load them once per page
+    this.debtRecords = null;
+    this.loadDebtPatients();
+    this.selectWorkdayDate(startDate);
+
+    await this.loadNHIFPrices();
+
+    // Deep link from the calendar ("💰 Приход" on an appointment)
+    if (query.income) {
+      this.openIncomeModal(query.event || '', query.name || '', query.phone || '');
+      history.replaceState(null, '', `#/admin/workday?date=${startDate}`);
+    }
+  },
+
+  /**
+   * Select a day on the workday page: mini calendar, patients, finances
+   */
+  selectWorkdayDate(date) {
+    this.selectedDate = date;
+    const [y, m] = date.split('-').map(Number);
+    const calendarEl = document.getElementById('admin-calendar');
+    if (calendarEl) this.renderAdminCalendarMonth(calendarEl, y, m - 1);
+    document.querySelectorAll('#income-form input[name="date"], #expense-form input[name="date"]').forEach(el => { el.value = date; });
+    this.loadWorkdayAppointments(date);
+    this.loadWorkdayFinance(date);
+  },
+
+  /**
+   * Move the workday page to the previous/next working day
+   */
+  shiftWorkdayDate(direction) {
+    const [y, m, d] = (this.selectedDate || Utils.today()).split('-').map(Number);
+    const next = new Date(y, m - 1, d);
+    do {
+      next.setDate(next.getDate() + direction);
+    } while (next.getDay() === 0 || next.getDay() === 6);
+    const pad = n => String(n).padStart(2, '0');
+    this.selectWorkdayDate(`${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}`);
   },
 
   // NHIF prices cache
@@ -1921,7 +1994,7 @@ const App = {
               category: p.category
             };
           });
-        } else {
+        } else if (prices && typeof prices === 'object' && Object.values(prices).every(v => v && v.code)) {
           this.nhifPrices = prices;
         }
         console.log('NHIF prices loaded:', Object.keys(this.nhifPrices).length);
@@ -1947,6 +2020,8 @@ const App = {
         '832': { code: '832', name: 'Горна цяла протеза', priceUnder18: 0, priceOver18: 146.88, patientPayUnder18: 0, patientPayOver18: 0, category: 'Протетика' },
         '833': { code: '833', name: 'Долна цяла протеза', priceUnder18: 0, priceOver18: 146.88, patientPayUnder18: 0, patientPayOver18: 0, category: 'Протетика' }
       };
+      // Checkbox values and price lookups use the id - give fallback rows one
+      Object.entries(this.nhifPrices).forEach(([key, p]) => { p.id = key; });
       console.log('Using fallback NHIF prices (2026)');
     }
     
@@ -1984,12 +2059,12 @@ const App = {
     
     let html = '';
     Object.entries(byCategory).forEach(([category, services]) => {
-      html += `<div style="margin:0;"><div style="background:#2563eb;color:white;padding:4px 8px;font-size:11px;font-weight:700;text-transform:uppercase;position:sticky;top:0;">${category}</div>`;
+      html += `<div class="nhif-category" style="margin:0;"><div style="background:#2563eb;color:white;padding:4px 8px;font-size:11px;font-weight:700;text-transform:uppercase;position:sticky;top:0;">${category}</div>`;
       services.forEach(s => {
         const price = ageGroup === 'under18' ? s.priceUnder18 : s.priceOver18;
         html += `
           <label style="display:flex;align-items:center;gap:8px;padding:6px 8px;cursor:pointer;border-bottom:1px solid #f1f5f9;" data-service-id="${s.id || s.code}">
-            <input type="checkbox" name="nhifServices" value="${s.id || s.code}" data-name="${s.name}" data-price="${price}" data-code="${s.code}" style="width:16px;height:16px;accent-color:#22c55e;">
+            <input type="checkbox" name="nhifServices" value="${s.id || s.code}" data-name="${Utils.escapeHtml(s.name)}" data-price="${price}" data-code="${s.code}" style="width:16px;height:16px;accent-color:#22c55e;">
             <span style="background:#f1f5f9;color:#475569;padding:2px 6px;border-radius:3px;font-size:11px;font-weight:700;min-width:32px;text-align:center;">${s.code}</span>
             <span style="font-size:12px;color:#374151;line-height:1.2;flex:1;">${s.name}</span>
             <div class="qty-controls" style="display:none;align-items:center;gap:2px;margin-right:4px;">
@@ -2005,6 +2080,8 @@ const App = {
     });
     
     container.innerHTML = html;
+    this.renderRecentNHIFChips(ageGroup);
+    this.applyNHIFFilter();
     
     // Add change listeners for checkboxes
     container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
@@ -2021,6 +2098,7 @@ const App = {
           qtyValue.textContent = '1';
         }
         
+        this.syncRecentNHIFChips();
         this.updateNHIFPriceDisplay();
       });
     });
@@ -2102,41 +2180,29 @@ const App = {
 
     // Age group toggle
     document.querySelectorAll('.age-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        document.querySelectorAll('.age-btn').forEach(b => {
-          b.classList.remove('active');
-          b.style.background = '#f1f5f9';
-          b.style.borderColor = '#e2e8f0';
-          b.style.color = '#64748b';
-        });
-        e.target.classList.add('active');
-        e.target.style.background = '#dbeafe';
-        e.target.style.borderColor = '#2563eb';
-        e.target.style.color = '#2563eb';
-        const ageGroup = e.target.dataset.age;
-        document.querySelector('#income-form input[name="ageGroup"]').value = ageGroup;
+      btn.addEventListener('click', () => {
+        this.setIncomeAgeGroup(btn.dataset.age);
         // Repopulate services for selected age group
-        this.populateNHIFServices(ageGroup);
+        this.populateNHIFServices(btn.dataset.age);
         this.updateNHIFPriceDisplay();
       });
     });
 
     // Payment method toggle (income)
     document.querySelectorAll('.payment-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        document.querySelectorAll('.payment-btn').forEach(b => {
-          b.classList.remove('active');
-          b.style.background = '#f1f5f9';
-          b.style.borderColor = '#e2e8f0';
-          b.style.color = '#64748b';
-        });
-        e.target.classList.add('active');
-        e.target.style.background = '#dcfce7';
-        e.target.style.borderColor = '#22c55e';
-        e.target.style.color = '#22c55e';
-        document.querySelector('#income-form input[name="paymentMethod"]').value = e.target.dataset.method;
-      });
+      btn.addEventListener('click', () => this.setIncomePaymentMethod(btn.dataset.method));
     });
+
+    // Workday day navigation
+    document.getElementById('workday-prev-day')?.addEventListener('click', () => this.shiftWorkdayDate(-1));
+    document.getElementById('workday-next-day')?.addEventListener('click', () => this.shiftWorkdayDate(1));
+    document.getElementById('workday-today')?.addEventListener('click', () => this.selectWorkdayDate(Utils.today()));
+
+    // Filter the long NHIF list by code or name
+    document.getElementById('nhif-services-filter')?.addEventListener('input', () => this.applyNHIFFilter());
+
+    // Patient name suggestions in the income form (manual entry)
+    this.setupIncomeNameAutocomplete();
 
     // Payment method toggle (expense)
     document.querySelectorAll('.expense-payment-btn').forEach(btn => {
@@ -2183,6 +2249,7 @@ const App = {
     const patientInputGroup = document.getElementById('income-patient-input-group');
     const patientInput = document.getElementById('income-patient-input');
     const form = document.getElementById('income-form');
+    if (!modal || !form) return;
     
     // Show patient display (from appointment) or input field (manual entry)
     if (patientName) {
@@ -2209,33 +2276,210 @@ const App = {
     const customDescEl = form.querySelector('input[name="customDescription"]');
     if (customAmountEl) customAmountEl.value = '';
     if (customDescEl) customDescEl.value = '';
+    const categoryEl = form.querySelector('select[name="serviceCategory"]');
+    if (categoryEl) categoryEl.value = '';
     
     // Reset extra patient pay
     const extraPayEl = document.getElementById('extra-patient-pay');
     const extraDescEl = document.getElementById('extra-patient-desc');
     if (extraPayEl) extraPayEl.value = '';
     if (extraDescEl) extraDescEl.value = '';
+    const filterEl = document.getElementById('nhif-services-filter');
+    if (filterEl) filterEl.value = '';
     
-    // Reset NHIF checkboxes
-    document.querySelectorAll('#nhif-services-container input[type="checkbox"]').forEach(cb => {
-      cb.checked = false;
-    });
+    // Age group: the one used last time for this patient, else the last used
+    // one overall (the doctor no longer re-clicks "Над 18" for every adult)
+    const ageGroup = this.getRememberedAgeGroup(patientName);
+    this.setIncomeAgeGroup(ageGroup);
+    this.populateNHIFServices(ageGroup);
     
-    // Reset toggles
-    document.querySelectorAll('.age-btn').forEach(b => b.classList.remove('active'));
-    document.querySelector('.age-btn[data-age="under18"]')?.classList.add('active');
-    form.querySelector('input[name="ageGroup"]').value = 'under18';
-    
-    // Repopulate services for default age group
-    this.populateNHIFServices('under18');
-    
-    document.querySelectorAll('.payment-btn').forEach(b => b.classList.remove('active'));
-    document.querySelector('.payment-btn[data-method="cash"]')?.classList.add('active');
-    form.querySelector('input[name="paymentMethod"]').value = 'cash';
+    this.setIncomePaymentMethod('cash');
     
     this.updateNHIFPriceDisplay();
     
     modal.hidden = false;
+    if (!patientName) patientInput.focus();
+  },
+
+  /**
+   * Age group memory: per patient (by name) and last used overall
+   */
+  getRememberedAgeGroup(patientName = '') {
+    const valid = v => (v === 'under18' || v === 'over18') ? v : null;
+    const key = String(patientName).trim().toLowerCase();
+    const perPatient = Utils.storage.get('rodopi_patient_age_groups', {});
+    return valid(key && perPatient[key]) || valid(Utils.storage.get('rodopi_last_age_group')) || 'under18';
+  },
+
+  rememberAgeGroup(patientName, ageGroup) {
+    Utils.storage.set('rodopi_last_age_group', ageGroup);
+    const key = String(patientName).trim().toLowerCase();
+    if (!key) return;
+    const perPatient = Utils.storage.get('rodopi_patient_age_groups', {});
+    perPatient[key] = ageGroup;
+    Utils.storage.set('rodopi_patient_age_groups', perPatient);
+  },
+
+  /**
+   * Set the age group toggle (classes, inline colors and hidden field together)
+   */
+  setIncomeAgeGroup(ageGroup) {
+    document.querySelectorAll('.age-btn').forEach(b => {
+      const active = b.dataset.age === ageGroup;
+      b.classList.toggle('active', active);
+      b.style.background = active ? '#dbeafe' : '#f1f5f9';
+      b.style.borderColor = active ? '#2563eb' : '#e2e8f0';
+      b.style.color = active ? '#2563eb' : '#64748b';
+    });
+    const input = document.querySelector('#income-form input[name="ageGroup"]');
+    if (input) input.value = ageGroup;
+  },
+
+  /**
+   * Set the income cash/bank toggle (classes, inline colors and hidden field)
+   */
+  setIncomePaymentMethod(method) {
+    document.querySelectorAll('.payment-btn').forEach(b => {
+      const active = b.dataset.method === method;
+      b.classList.toggle('active', active);
+      b.style.background = active ? '#dcfce7' : '#f1f5f9';
+      b.style.borderColor = active ? '#22c55e' : '#e2e8f0';
+      b.style.color = active ? '#22c55e' : '#64748b';
+    });
+    const input = document.querySelector('#income-form input[name="paymentMethod"]');
+    if (input) input.value = method;
+  },
+
+  /**
+   * Set the expense cash/bank toggle
+   */
+  setExpensePaymentMethod(method) {
+    document.querySelectorAll('.expense-payment-btn').forEach(b => {
+      const active = b.dataset.method === method;
+      b.classList.toggle('active', active);
+      b.style.background = active ? '#fee2e2' : '#f1f5f9';
+      b.style.borderColor = active ? '#ef4444' : '#e2e8f0';
+      b.style.color = active ? '#ef4444' : '#64748b';
+    });
+    const input = document.querySelector('#expense-form input[name="paymentMethod"]');
+    if (input) input.value = method;
+  },
+
+  /**
+   * Hide NHIF services that do not match the filter (code or name)
+   */
+  applyNHIFFilter() {
+    const q = (document.getElementById('nhif-services-filter')?.value || '').trim().toLowerCase();
+    const container = document.getElementById('nhif-services-container');
+    if (!container) return;
+    container.querySelectorAll('.nhif-category').forEach(group => {
+      let visible = 0;
+      group.querySelectorAll('label[data-service-id]').forEach(label => {
+        const cb = label.querySelector('input[type="checkbox"]');
+        const text = `${cb.dataset.code} ${cb.dataset.name}`.toLowerCase();
+        // Keep already ticked services visible so the selection is never hidden
+        const show = !q || cb.checked || text.includes(q);
+        label.style.display = show ? 'flex' : 'none';
+        if (show) visible++;
+      });
+      group.style.display = visible ? '' : 'none';
+    });
+  },
+
+  /**
+   * Most used NHIF services (per age group) as one-tap chips above the list
+   */
+  renderRecentNHIFChips(ageGroup) {
+    const box = document.getElementById('nhif-recent-services');
+    if (!box) return;
+    const usage = Utils.storage.get('rodopi_nhif_usage', {})[ageGroup] || {};
+    const top = Object.entries(usage)
+      .filter(([id]) => this.nhifPrices[id])
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6);
+    if (!top.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '<span class="quick-chips__label">Често:</span>' + top.map(([id]) => {
+      const p = this.nhifPrices[id];
+      const short = p.name.length > 28 ? p.name.slice(0, 26) + '…' : p.name;
+      return `<button type="button" class="quick-chip" data-service="${Utils.escapeHtml(id)}" title="${Utils.escapeHtml(p.name)}"><b>${Utils.escapeHtml(p.code)}</b> ${Utils.escapeHtml(short)}</button>`;
+    }).join('');
+    box.querySelectorAll('.quick-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const cb = [...document.querySelectorAll('#nhif-services-container input[type="checkbox"]')]
+          .find(c => c.value === chip.dataset.service);
+        if (!cb) return;
+        cb.checked = !cb.checked;
+        cb.dispatchEvent(new Event('change'));
+      });
+    });
+    this.syncRecentNHIFChips();
+  },
+
+  syncRecentNHIFChips() {
+    const checked = new Set([...document.querySelectorAll('#nhif-services-container input[type="checkbox"]:checked')].map(c => c.value));
+    document.querySelectorAll('#nhif-recent-services .quick-chip').forEach(chip => {
+      chip.classList.toggle('active', checked.has(chip.dataset.service));
+    });
+  },
+
+  rememberNHIFUsage(ageGroup, serviceIds) {
+    const usage = Utils.storage.get('rodopi_nhif_usage', {});
+    usage[ageGroup] = usage[ageGroup] || {};
+    serviceIds.forEach(id => { usage[ageGroup][id] = (usage[ageGroup][id] || 0) + 1; });
+    Utils.storage.set('rodopi_nhif_usage', usage);
+  },
+
+  /**
+   * Patient name suggestions while typing in the income form
+   */
+  setupIncomeNameAutocomplete() {
+    const input = document.getElementById('income-patient-input');
+    const box = document.getElementById('income-name-suggestions');
+    if (!input || !box) return;
+    let timer = null;
+    let seq = 0;
+    const hide = () => { box.hidden = true; box.innerHTML = ''; };
+
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      const q = input.value.trim();
+      if (q.length < 2) { hide(); return; }
+      timer = setTimeout(async () => {
+        const mySeq = ++seq;
+        const res = await API.searchPatients(q);
+        if (mySeq !== seq) return;
+        const patients = ((res?.data || res || {}).patients || []).slice(0, 6);
+        if (!patients.length) { hide(); return; }
+        box.innerHTML = '';
+        patients.forEach(p => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'name-autocomplete__item';
+          const nm = document.createElement('span');
+          nm.className = 'name-autocomplete__name';
+          nm.textContent = p.name || '';
+          const ph = document.createElement('span');
+          ph.className = 'name-autocomplete__phone';
+          ph.textContent = p.phone || '';
+          item.append(nm, ph);
+          item.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            input.value = p.name || '';
+            hide();
+            // Apply the age group remembered for this patient
+            const age = this.getRememberedAgeGroup(input.value);
+            if (age !== document.querySelector('#income-form input[name="ageGroup"]').value) {
+              this.setIncomeAgeGroup(age);
+              this.populateNHIFServices(age);
+              this.updateNHIFPriceDisplay();
+            }
+          });
+          box.appendChild(item);
+        });
+        box.hidden = false;
+      }, 250);
+    });
+    input.addEventListener('blur', () => setTimeout(hide, 200));
   },
 
   /**
@@ -2471,6 +2715,14 @@ const App = {
       });
     }
 
+    // Guard against a double tap creating duplicate records
+    const submitBtn = document.getElementById('income-submit-btn');
+    if (submitBtn) {
+      if (submitBtn.disabled) return;
+      submitBtn.disabled = true;
+      submitBtn.textContent = '⏳ Записване...';
+    }
+
     // Save all records to n8n/Google Sheets
     let successCount = 0;
     let errorCount = 0;
@@ -2490,11 +2742,27 @@ const App = {
       }
     }
     
-    if (successCount > 0) {
-      Utils.showToast(`Записани ${successCount} процедури`, 'success');
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = '💾 Запази';
     }
+
+    // Nothing was saved - keep the form so the doctor does not retype it
+    if (successCount === 0) {
+      Utils.showToast('Нищо не беше записано. Проверете връзката и опитайте пак.', 'error', 5000);
+      return;
+    }
+
+    Utils.showToast(`Записани ${successCount} процедури`, 'success');
     if (errorCount > 0) {
-      Utils.showToast(`${errorCount} грешки при запис`, 'error');
+      Utils.showToast(`${errorCount} грешки при запис`, 'error', 5000);
+    }
+
+    // Remember choices for next time (age group per patient, frequent services)
+    this.rememberAgeGroup(patientName, ageGroup);
+    if (incomeType === 'nhif') {
+      const ids = [...document.querySelectorAll('#nhif-services-container input[type="checkbox"]:checked')].map(cb => cb.value);
+      this.rememberNHIFUsage(ageGroup, ids);
     }
     
     this.closeModal('income-modal');
@@ -2518,25 +2786,31 @@ const App = {
       patientName: formData.get('vendorName') || '' // Use patientName field for vendor/contractor name
     };
 
+    const submitBtn = document.getElementById('expense-submit-btn');
+    if (submitBtn?.disabled) return;
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '⏳ Записване...'; }
+
     // Save to n8n/Google Sheets
+    let saved = false;
     try {
       const response = await API.addFinanceRecord(data);
-      if (response.success) {
-        Utils.showToast('Разходът е записан', 'success');
-      } else {
-        Utils.showToast('Грешка при запис', 'error');
-        console.error('Finance save error:', response);
-      }
+      saved = !!response.success;
+      if (!saved) console.error('Finance save error:', response);
     } catch (error) {
-      Utils.showToast('Грешка при запис', 'error');
       console.error('Finance save error:', error);
     }
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '💾 Запази'; }
+
+    if (!saved) {
+      // Keep the form filled in so nothing has to be typed again
+      Utils.showToast('Грешка при запис. Опитайте пак.', 'error', 5000);
+      return;
+    }
+    Utils.showToast('Разходът е записан', 'success');
     
     this.closeModal('expense-modal');
     form.reset();
-    // Reset payment toggle
-    document.querySelectorAll('.expense-payment-btn').forEach(b => b.classList.remove('active'));
-    document.querySelector('.expense-payment-btn[data-method="cash"]').classList.add('active');
+    this.setExpensePaymentMethod('cash');
     
     this.loadWorkdayFinance(this.selectedDate);
   },
@@ -2620,14 +2894,14 @@ const App = {
         date: date,
         view: 'day'
       });
+      // The doctor already moved to another day - ignore this late answer
+      if (date !== this.selectedDate) return;
       
       // API wrapper returns { success, data: { success, events, count } }
       // Extract events from the nested structure
       const data = response.data || {};
       const events = data.events || [];
       
-      console.log('Calendar response:', response);
-      console.log('Events found:', events.length);
       
       if (response.success && events.length > 0) {
         // Sort by start time
@@ -2657,6 +2931,32 @@ const App = {
       container.innerHTML = '<p class="text-muted">Няма записани пациенти</p>';
       this.dayEvents = [];
     }
+    this.markPaidAppointments();
+    this.renderDebtList();
+  },
+
+  /**
+   * Show which of the day's patients already have income recorded, so the
+   * doctor sees at a glance who is still to be entered.
+   */
+  markPaidAppointments() {
+    const records = (this.financeRecords || []).filter(r => r.type === 'income');
+    const norm = v => String(v || '').replace(/^[^\p{L}]+/u, '').trim().toLowerCase().replace(/\s+/g, ' ');
+    document.querySelectorAll('#day-appointments-list .workday-appointment[data-event-id]').forEach(card => {
+      const id = card.dataset.eventId;
+      const name = norm(card.dataset.patientName);
+      const paid = records.filter(r => (r.eventId && r.eventId === id) || (!r.eventId && name && norm(r.patientName) === name));
+      const actions = card.querySelector('.appointment-actions');
+      if (!actions) return;
+      if (paid.length) {
+        const sum = paid.reduce((t, r) => t + (parseFloat(r.amount) || 0), 0);
+        card.classList.add('workday-appointment--paid');
+        actions.innerHTML = `<span class="status-badge status-badge--paid">✓ ${sum.toFixed(2)} €</span><span class="btn btn--sm btn--outline">+ Още</span>`;
+      } else {
+        card.classList.remove('workday-appointment--paid');
+        actions.innerHTML = '<span class="btn btn--sm btn--success">+ Приход</span>';
+      }
+    });
   },
 
   /**
@@ -2692,7 +2992,7 @@ const App = {
     
     return `
       <div class="workday-appointment ${isPaid ? 'workday-appointment--paid' : ''}" 
-           data-event-id="${eventId}"
+           data-event-id="${eventId}" data-patient-name="${Utils.escapeHtml(patientName)}"
            onclick="App.openIncomeModalForPatient('${eventId}', '${this.escapeHtml(patientName)}', '${patientPhone}')">
         <div class="appointment-time">
           ${startTime}
@@ -2859,6 +3159,7 @@ const App = {
     try {
       // Get records from n8n API
       const response = await API.getFinance({ date });
+      if (date !== this.selectedDate) return;
       const records = response.data?.records || [];
       
       // Store records for filtering
@@ -2869,6 +3170,7 @@ const App = {
       
       // Render with current filter
       this.renderFinanceRecords();
+      this.markPaidAppointments();
       
     } catch (error) {
       console.error('Finance load error:', error);
@@ -3028,21 +3330,34 @@ const App = {
       const allRecords = response.data?.records || [];
       
       // Filter records with outstanding debt
-      const debtRecords = allRecords.filter(r => 
+      this.debtRecords = allRecords.filter(r => 
         r.type === 'income' && 
         parseFloat(r.remainingPayment) > 0
       );
-      
+      this.renderDebtList();
+    } catch (error) {
+      console.error('Debt load error:', error);
+      container.innerHTML = '<p style="color:#ef4444;font-size:12px;text-align:center;">Грешка при зареждане</p>';
+    }
+  },
+
+  /**
+   * Render cached debts; highlight patients who have an appointment on the
+   * selected day (re-run after the day's appointments load).
+   */
+  renderDebtList() {
+    const container = document.getElementById('debt-list');
+    if (!container || !this.debtRecords) return;
+    const debtRecords = this.debtRecords;
+    {
       if (debtRecords.length === 0) {
         container.innerHTML = '<p style="color:#22c55e;font-size:12px;text-align:center;">✓ Няма пациенти с дължими суми</p>';
         return;
       }
       
-      // Get today's appointments to check if any debtors are coming
-      const todayAppointments = this.appointments || [];
-      const todayPatientNames = todayAppointments.map(a => 
-        (a.summary || a.title || '').toLowerCase().split(' ')[0] // First word of name
-      );
+      // Appointments of the selected day (full names, without status emoji)
+      const normalize = v => String(v || '').replace(/^[^\p{L}]+/u, '').trim().toLowerCase().replace(/\s+/g, ' ');
+      const dayPatientNames = (this.dayEvents || []).map(a => normalize(a.patientName || a.summary || a.title));
       
       // Build HTML
       let html = '';
@@ -3052,15 +3367,15 @@ const App = {
         const recordDate = record.date || '';
         const recordId = record.id || '';
         
-        // Check if patient is coming today
-        const patientFirstName = patientName.toLowerCase().split(' ')[0];
-        const isComingToday = todayPatientNames.some(n => n && n.includes(patientFirstName));
+        // Is this patient booked on the selected day? (was always false before)
+        const debtorName = normalize(patientName);
+        const isComingToday = !!debtorName && dayPatientNames.includes(debtorName);
         
         html += `
           <div style="background:${isComingToday ? '#fef9c3' : 'white'};border:1px solid ${isComingToday ? '#eab308' : '#fcd34d'};border-radius:6px;padding:8px;margin-bottom:6px;font-size:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <div>
-                <div style="font-weight:600;color:#78350f;">${patientName}</div>
+                <div style="font-weight:600;color:#78350f;">${Utils.escapeHtml(patientName)}</div>
                 <div style="color:#a16207;font-size:10px;">от ${Utils.formatDateBG(recordDate)}</div>
               </div>
               <div style="display:flex;align-items:center;gap:6px;">
@@ -3075,16 +3390,12 @@ const App = {
                 </button>
               </div>
             </div>
-            ${isComingToday ? '<div style="color:#ca8a04;font-size:10px;font-weight:600;margin-top:4px;">⚠️ Идва днес!</div>' : ''}
+            ${isComingToday ? `<div style="color:#ca8a04;font-size:10px;font-weight:600;margin-top:4px;">⚠️ ${this.selectedDate === Utils.today() ? 'Идва днес!' : 'Има час в избрания ден'}</div>` : ''}
           </div>
         `;
       });
       
       container.innerHTML = html;
-      
-    } catch (error) {
-      console.error('Debt load error:', error);
-      container.innerHTML = '<p style="color:#ef4444;font-size:12px;text-align:center;">Грешка при зареждане</p>';
     }
   },
 
@@ -3257,6 +3568,7 @@ const App = {
       let classes = 'calendar__day';
       if (isToday) classes += ' calendar__day--today';
       if (!isWorkingDay) classes += ' calendar__day--weekend';
+      if (this.selectedDate && date === this.selectedDate && window.location.hash.includes('workday')) classes += ' calendar__day--selected';
       
       html += `<span class="${classes}" data-date="${date}">${day}</span>`;
     }
@@ -3273,10 +3585,7 @@ const App = {
         
         // Check if on workday page
         if (window.location.hash.includes('workday')) {
-          this.selectedDate = selectedDate;
-          this.loadWorkdayAppointments(selectedDate);
-          this.loadWorkdayFinance(selectedDate);
-          this.loadDebtPatients(); // Refresh debt panel for new date
+          this.selectWorkdayDate(selectedDate);
         } else {
           this.loadDayAppointments(selectedDate);
         }
@@ -3296,17 +3605,12 @@ const App = {
       });
     });
 
-    // Auto-select today
-    const todayEl = container.querySelector('.calendar__day--today');
-    if (todayEl) {
-      todayEl.classList.add('calendar__day--selected');
-      
-      if (window.location.hash.includes('workday')) {
-        this.selectedDate = today;
-        this.loadWorkdayAppointments(today);
-        this.loadWorkdayFinance(today);
-        this.loadDebtPatients(); // Load patients with outstanding debt
-      } else {
+    // Workday page selects its day itself (selectWorkdayDate); month
+    // navigation must not jump back to today and reload the data.
+    if (!window.location.hash.includes('workday')) {
+      const todayEl = container.querySelector('.calendar__day--today');
+      if (todayEl) {
+        todayEl.classList.add('calendar__day--selected');
         this.loadDayAppointments(today);
       }
     }

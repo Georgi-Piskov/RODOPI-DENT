@@ -48,7 +48,10 @@ const CONFIG = {
     PUBLIC_BOOKING: '/public-booking',
     
     // SMS endpoint
-    SEND_SMS: '/send-sms'
+    SEND_SMS: '/send-sms',
+    
+    // Admin session (exchanges the Google token for a 30-day session)
+    ADMIN_LOGIN: '/admin-login'
   },
   
   // Google OAuth2 Configuration

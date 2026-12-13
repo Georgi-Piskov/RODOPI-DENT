@@ -115,31 +115,46 @@ const Auth = {
   /**
    * Handle Google OAuth callback
    */
-  handleGoogleCallback(response) {
-    if (response.credential) {
-      // Decode JWT token
-      const payload = this.decodeJWT(response.credential);
-      
-      if (payload) {
-        // Check if user is allowed admin
-        if (!this.isAllowedAdmin(payload.email)) {
-          Utils.showToast('Нямате права за достъп до админ панела', 'error');
-          return;
-        }
-        
-        this.setUser({
-          name: payload.name,
-          email: payload.email,
-          picture: payload.picture
-        });
-        this.setToken(response.credential);
-        
-        Utils.showToast(`Добре дошли, ${payload.name}!`, 'success');
-        Router.navigate('/admin/calendar');
-      }
+  async handleGoogleCallback(response) {
+    if (!response.credential) return;
+
+    // Quick check in the browser for a friendly message; the server repeats it
+    const payload = this.decodeJWT(response.credential);
+    if (!payload || !this.isAllowedAdmin(payload.email)) {
+      Utils.showToast('Нямате права за достъп до админ панела', 'error');
+      return;
     }
+
+    // n8n verifies the Google token and returns our own session (valid 30 days),
+    // so the admin is not asked to sign in again every hour.
+    const result = await API.adminLogin(response.credential);
+    const session = result.success ? result.data : null;
+    if (!session || !session.success || !session.token) {
+      Utils.showToast((session && session.message) || 'Входът не беше потвърден от сървъра', 'error');
+      return;
+    }
+
+    this.setToken(session.token);
+    this.setUser({
+      name: (session.user && session.user.name) || payload.name,
+      email: (session.user && session.user.email) || payload.email,
+      picture: (session.user && session.user.picture) || payload.picture
+    });
+
+    Utils.showToast(`Добре дошли, ${payload.name}!`, 'success');
+    Router.navigate('/admin/calendar');
   },
-  
+
+  /**
+   * Session expired or rejected by the server: sign out and ask for login again
+   */
+  handleUnauthorized() {
+    if (!this.getToken()) return;
+    this.clearAuth();
+    Utils.showToast('Сесията изтече. Моля, влезте отново.', 'error');
+    Router.navigate('/admin/login');
+  },
+
   /**
    * Check if email is allowed admin
    */
@@ -189,7 +204,12 @@ const Auth = {
    */
   isAuthenticated() {
     // A session saved before the allowlist was enforced must not keep access
-    return !!this.getToken() && !!this.getUser() && this.isAllowedAdmin(this.getUser().email);
+    const token = this.getToken();
+    const user = this.getUser();
+    if (!token || !user || !this.isAllowedAdmin(user.email)) return false;
+    // The session token carries its own expiry (old 1-hour Google tokens expire here too)
+    const payload = this.decodeJWT(token);
+    return !!payload && Number(payload.exp) * 1000 > Date.now();
   },
 
   /**
