@@ -35,7 +35,7 @@
   <meta name="twitter:image" content="https://rodopident.com/assets/og-image.png">
   
   <!-- Theme & PWA -->
-  <meta name="theme-color" content="#2563eb">
+  <meta name="theme-color" content="#0E6B66">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Родопи Дент">
@@ -47,13 +47,14 @@
   <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="apple-touch-icon" href="assets/logo.png">
   
-  <!-- Google Fonts - Inter -->
+  <!-- Google Fonts - Onest (full Cyrillic) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Ubuntu:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Ubuntu:wght@500&display=swap" rel="stylesheet">
   
   <!-- Styles -->
   <link rel="stylesheet" href="css/main.css?v=3.23.0">
+  <link rel="stylesheet" href="css/theme.css?v=1.0.0">
   
   <!-- Schema.org Structured Data - Local Business -->
   <script type="application/ld+json">
@@ -280,15 +281,29 @@
   <template id="page-home">
     <div class="page page--home">
       <section class="hero">
-        <img src="assets/logo.png" alt="Родопи Дент" class="hero__logo">
-        <h1>Добре дошли в<br><span class="hero__brand">Родопи Дент</span></h1>
-        <p class="hero__subtitle">Вашата усмивка е нашата грижа</p>
-        <a href="#/booking" class="btn btn--primary btn--lg">
-          Запазете час онлайн
-        </a>
+        <div class="hero__text">
+          <img src="assets/logo.png" alt="Родопи Дент – зъболекар в Смолян" width="213" height="226" class="hero__logo">
+          <h1>Зъболекар в Смолян<br><span class="hero__brand">Родопи Дент</span></h1>
+          <p class="hero__subtitle">Вашата усмивка е нашата грижа. Работим с НЗОК.</p>
+          <div class="hero__actions">
+            <a href="#/booking" class="btn btn--primary btn--lg">Запазете час онлайн</a>
+            <a href="tel:+359876442777" class="btn btn--ghost btn--lg">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg>
+              087 644 2777
+            </a>
+          </div>
+        </div>
+        <figure class="hero__photo">
+          <img src="assets/473319003_939826941458694_1491880142050390232_n.jpg" alt="Д-р Чолаков и д-р Милева-Пискова на рецепцията на Родопи Дент" width="960" height="908" loading="eager">
+        </figure>
+        <svg class="hero__ridge" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+          <path class="hero__ridge-far" d="M0 150 C 120 110, 200 70, 320 92 S 520 40, 640 70 S 860 120, 980 78 S 1200 30, 1320 72 S 1420 96, 1440 90 L1440 220 L0 220 Z"/>
+          <path class="hero__ridge-near" d="M0 190 C 160 150, 260 130, 400 150 S 640 110, 780 140 S 1000 170, 1140 136 S 1360 120, 1440 140 L1440 220 L0 220 Z"/>
+          <path class="hero__ridge-line" d="M0 150 C 120 110, 200 70, 320 92 S 520 40, 640 70 S 860 120, 980 78 S 1200 30, 1320 72 S 1420 96, 1440 90"/>
+        </svg>
       </section>
-      
-      <section class="info-cards">
+
+      <section class="info-cards" aria-label="Контакти и работно време">
         <div class="info-card">
           <span class="info-card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>
           <h3>Работно време</h3>
@@ -297,12 +312,12 @@
         <div class="info-card">
           <span class="info-card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
           <h3>Адрес</h3>
-          <p>гр. Смолян<br>ул. Миньорска 3</p>
+          <p><a href="https://maps.google.com/?q=ул.Миньорска+3,+Смолян" target="_blank" rel="noopener">гр. Смолян<br>ул. Миньорска 3, ет. 2</a></p>
         </div>
         <div class="info-card">
           <span class="info-card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg></span>
           <h3>Телефон</h3>
-          <p>087 644 2777</p>
+          <p><a href="tel:+359876442777">087 644 2777</a></p>
         </div>
       </section>
 
@@ -627,31 +642,31 @@
       <div class="admin-content">
         <!-- Date Range Selector -->
         <div class="dashboard-period-selector" style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px;">
-          <button type="button" class="period-btn active" data-period="today" style="padding:16px 28px;font-size:16px;font-weight:600;border-radius:16px;border:2px solid #e2e8f0;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:white;cursor:pointer;box-shadow:0 6px 20px rgba(37,99,235,0.4);">📅 Днес</button>
-          <button type="button" class="period-btn" data-period="week" style="padding:16px 28px;font-size:16px;font-weight:600;border-radius:16px;border:2px solid #e2e8f0;background:white;color:#475569;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.06);">📆 Седмица</button>
-          <button type="button" class="period-btn" data-period="month" style="padding:16px 28px;font-size:16px;font-weight:600;border-radius:16px;border:2px solid #e2e8f0;background:white;color:#475569;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.06);">🗓️ Месец</button>
-          <button type="button" class="period-btn" data-period="custom" style="padding:16px 28px;font-size:16px;font-weight:600;border-radius:16px;border:2px solid #e2e8f0;background:white;color:#475569;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.06);">📊 Период</button>
+          <button type="button" class="period-btn active" data-period="today" style="padding:16px 28px;font-size:16px;font-weight:600;border-radius:16px;border:2px solid #DFE6E4;background:linear-gradient(135deg,#16837A,#0B5653);color:white;cursor:pointer;box-shadow:0 6px 20px rgba(14, 107, 102,0.4);">📅 Днес</button>
+          <button type="button" class="period-btn" data-period="week" style="padding:16px 28px;font-size:16px;font-weight:600;border-radius:16px;border:2px solid #DFE6E4;background:white;color:#465451;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.06);">📆 Седмица</button>
+          <button type="button" class="period-btn" data-period="month" style="padding:16px 28px;font-size:16px;font-weight:600;border-radius:16px;border:2px solid #DFE6E4;background:white;color:#465451;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.06);">🗓️ Месец</button>
+          <button type="button" class="period-btn" data-period="custom" style="padding:16px 28px;font-size:16px;font-weight:600;border-radius:16px;border:2px solid #DFE6E4;background:white;color:#465451;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.06);">📊 Период</button>
         </div>
-        <div id="custom-date-range" class="custom-date-range" hidden style="display:none;gap:16px;background:white;padding:20px;border-radius:16px;border:2px solid #e2e8f0;box-shadow:0 4px 12px rgba(0,0,0,0.08);margin-bottom:24px;flex-wrap:wrap;align-items:center;">
+        <div id="custom-date-range" class="custom-date-range" hidden style="display:none;gap:16px;background:white;padding:20px;border-radius:16px;border:2px solid #DFE6E4;box-shadow:0 4px 12px rgba(0,0,0,0.08);margin-bottom:24px;flex-wrap:wrap;align-items:center;">
           <div style="display:flex;align-items:center;gap:10px;">
-            <label style="font-weight:600;color:#475569;">От:</label>
-            <input type="date" id="date-from" style="padding:12px 16px;border:2px solid #cbd5e1;border-radius:12px;font-size:15px;background:#f8fafc;" />
+            <label style="font-weight:600;color:#465451;">От:</label>
+            <input type="date" id="date-from" style="padding:12px 16px;border:2px solid #C5D0CD;border-radius:12px;font-size:15px;background:#F6F8F7;" />
           </div>
-          <span style="color:#94a3b8;font-weight:700;font-size:24px;">→</span>
+          <span style="color:#8E9C99;font-weight:700;font-size:24px;">→</span>
           <div style="display:flex;align-items:center;gap:10px;">
-            <label style="font-weight:600;color:#475569;">До:</label>
-            <input type="date" id="date-to" style="padding:12px 16px;border:2px solid #cbd5e1;border-radius:12px;font-size:15px;background:#f8fafc;" />
+            <label style="font-weight:600;color:#465451;">До:</label>
+            <input type="date" id="date-to" style="padding:12px 16px;border:2px solid #C5D0CD;border-radius:12px;font-size:15px;background:#F6F8F7;" />
           </div>
-          <button type="button" class="btn btn--primary" id="apply-date-range" style="padding:12px 24px;background:#3b82f6;color:white;border:none;border-radius:12px;font-weight:600;cursor:pointer;">✓ Приложи</button>
+          <button type="button" class="btn btn--primary" id="apply-date-range" style="padding:12px 24px;background:#16837A;color:white;border:none;border-radius:12px;font-weight:600;cursor:pointer;">✓ Приложи</button>
         </div>
         
         <!-- Patient Search -->
-        <div class="patient-search-box" style="display:flex;gap:12px;background:white;padding:16px 20px;border-radius:16px;border:2px solid #e2e8f0;box-shadow:0 4px 12px rgba(0,0,0,0.08);margin-bottom:24px;align-items:center;flex-wrap:wrap;">
+        <div class="patient-search-box" style="display:flex;gap:12px;background:white;padding:16px 20px;border-radius:16px;border:2px solid #DFE6E4;box-shadow:0 4px 12px rgba(0,0,0,0.08);margin-bottom:24px;align-items:center;flex-wrap:wrap;">
           <span style="font-size:20px;">🔍</span>
-          <input type="text" id="patient-search" placeholder="Търси пациент по име..." style="flex:1;min-width:200px;padding:12px 16px;border:2px solid #cbd5e1;border-radius:12px;font-size:15px;background:#f8fafc;" />
-          <button type="button" class="btn btn--primary" id="search-patient-btn" style="padding:12px 24px;background:#22c55e;color:white;border:none;border-radius:12px;font-weight:600;cursor:pointer;">Търси</button>
-          <button type="button" id="show-expenses-btn" style="padding:12px 24px;background:linear-gradient(135deg,#ef4444,#dc2626);color:white;border:none;border-radius:12px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(239,68,68,0.3);">💸 Само разходи</button>
-          <button type="button" class="btn btn--outline" id="clear-search-btn" style="padding:12px 24px;background:white;color:#475569;border:2px solid #e2e8f0;border-radius:12px;font-weight:600;cursor:pointer;" hidden>✕ Изчисти</button>
+          <input type="text" id="patient-search" placeholder="Търси пациент по име..." style="flex:1;min-width:200px;padding:12px 16px;border:2px solid #C5D0CD;border-radius:12px;font-size:15px;background:#F6F8F7;" />
+          <button type="button" class="btn btn--primary" id="search-patient-btn" style="padding:12px 24px;background:#2E9D6A;color:white;border:none;border-radius:12px;font-weight:600;cursor:pointer;">Търси</button>
+          <button type="button" id="show-expenses-btn" style="padding:12px 24px;background:linear-gradient(135deg,#D64545,#B93A3A);color:white;border:none;border-radius:12px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(239,68,68,0.3);">💸 Само разходи</button>
+          <button type="button" class="btn btn--outline" id="clear-search-btn" style="padding:12px 24px;background:white;color:#465451;border:2px solid #DFE6E4;border-radius:12px;font-weight:600;cursor:pointer;" hidden>✕ Изчисти</button>
         </div>
         
         <!-- Finance Stats -->
