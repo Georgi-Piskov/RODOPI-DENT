@@ -1,36 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  
-  <!-- Начална страница - най-важна -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <!-- Google пренебрегва всичко след "#", затова тук е само началната страница.
+       Адреси като /#/about са един и същ URL за Google и не се добавят. -->
   <url>
     <loc>https://rodopident.com/</loc>
-    <lastmod>2026-02-05</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-12-13</lastmod>
+    <image:image>
+      <image:loc>https://rodopident.com/assets/og-image.png</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://rodopident.com/assets/473319003_939826941458694_1491880142050390232_n.jpg</image:loc>
+    </image:image>
   </url>
-  
-  <!-- За нас -->
-  <url>
-    <loc>https://rodopident.com/#/about</loc>
-    <lastmod>2026-02-05</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  
-  <!-- Запази час -->
-  <url>
-    <loc>https://rodopident.com/#/booking</loc>
-    <lastmod>2026-02-05</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  
-  <!-- Европейски проекти -->
-  <url>
-    <loc>https://rodopident.com/#/eu-projects</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  
 </urlset>
