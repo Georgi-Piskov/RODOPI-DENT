@@ -95,22 +95,65 @@ const App = {
     const mobileNav = document.getElementById('mobile-nav');
     
     if (menuToggle && mobileNav) {
-      menuToggle.addEventListener('click', () => {
-        mobileNav.hidden = !mobileNav.hidden;
+      const setMenuOpen = (open, { restoreFocus = true } = {}) => {
+        mobileNav.hidden = !open;
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.setAttribute('aria-label', open ? 'Затвори менюто' : 'Отвори менюто');
+        document.body.classList.toggle('is-menu-open', open);
+        if (open) {
+          mobileNav.querySelector('.nav-link')?.focus();
+        } else if (restoreFocus) {
+          menuToggle.focus();
+        }
+      };
+
+      menuToggle.addEventListener('click', () => setMenuOpen(mobileNav.hidden));
+
+      // Close on backdrop click or the close button
+      mobileNav.querySelector('.mobile-nav__backdrop')?.addEventListener('click', () => setMenuOpen(false));
+      mobileNav.querySelector('[data-close-menu]')?.addEventListener('click', () => setMenuOpen(false));
+
+      // Close on any link click (the new page takes focus)
+      mobileNav.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => setMenuOpen(false, { restoreFocus: false }));
       });
-      
-      // Close on backdrop click
-      mobileNav.querySelector('.mobile-nav__backdrop')?.addEventListener('click', () => {
-        mobileNav.hidden = true;
+
+      // Esc closes the menu; Tab stays inside the open drawer
+      mobileNav.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          setMenuOpen(false);
+          return;
+        }
+        if (e.key !== 'Tab') return;
+        const focusable = [...mobileNav.querySelectorAll('a, button')];
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       });
-      
-      // Close on link click
-      mobileNav.querySelectorAll('.nav-link').forEach(link => {
-        link.addEventListener('click', () => {
-          mobileNav.hidden = true;
-        });
+
+      // Drawer is mobile-only: close it if the window grows to desktop width
+      window.matchMedia('(min-width: 769px)').addEventListener?.('change', (mq) => {
+        if (mq.matches && !mobileNav.hidden) setMenuOpen(false, { restoreFocus: false });
       });
     }
+
+    // Skip link: the router owns the URL hash, so move focus without changing it
+    document.querySelector('[data-skip-link]')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('main-content')?.focus();
+    });
+
+    // Keep the footer year current
+    document.querySelectorAll('[data-year]').forEach(el => {
+      el.textContent = new Date().getFullYear();
+    });
   },
 
   /**
@@ -225,11 +268,11 @@ const App = {
     let html = `
       <div class="calendar">
         <div class="calendar__header">
-          <button class="calendar__nav" data-action="prev"${isCurrentMonth ? ' disabled' : ''}>&lt;</button>
-          <span class="calendar__title">${monthNames[month]} ${year}</span>
-          <button class="calendar__nav" data-action="next"${isMaxMonth ? ' disabled' : ''}>&gt;</button>
+          <button type="button" class="calendar__nav" data-action="prev" aria-label="Предишен месец"${isCurrentMonth ? ' disabled' : ''}>&lt;</button>
+          <span class="calendar__title" aria-live="polite">${monthNames[month]} ${year}</span>
+          <button type="button" class="calendar__nav" data-action="next" aria-label="Следващ месец"${isMaxMonth ? ' disabled' : ''}>&gt;</button>
         </div>
-        <div class="calendar__weekdays">
+        <div class="calendar__weekdays" aria-hidden="true">
           <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Нд</span>
         </div>
         <div class="calendar__days">
@@ -247,6 +290,7 @@ const App = {
       const isPast = date < todayStr;
       const isBeyondLimit = date > maxStr;
       const isWorkingDay = Utils.isWorkingDay(date);
+      const isBookable = isWorkingDay && !isPast && !isBeyondLimit;
 
       let classes = 'calendar__day';
       if (isToday) classes += ' calendar__day--today';
@@ -254,24 +298,27 @@ const App = {
       if (isBeyondLimit) classes += ' calendar__day--past'; // visually treated like unavailable
       if (!isWorkingDay) classes += ' calendar__day--disabled';
 
-      html += `<span class="${classes}" data-date="${date}">${day}</span>`;
+      // Real buttons so the calendar works with keyboard and screen readers
+      let label = Utils.formatDateBG(date);
+      if (!isWorkingDay) label += ' – почивен ден';
+      else if (!isBookable) label += ' – не е налична';
+      html += `<button type="button" class="${classes}" data-date="${date}" aria-label="${label}"${isToday ? ' aria-current="date"' : ''}${isBookable ? ' aria-pressed="false"' : ' disabled'}>${day}</button>`;
     }
 
     html += '</div></div>';
     container.innerHTML = html;
 
     // Add event listeners
-    container.querySelectorAll('.calendar__day:not(.calendar__day--disabled):not(.calendar__day--past)').forEach(day => {
-      day.addEventListener('click', (e) => {
-        const date = e.target.dataset.date;
-        this.selectBookingDate(date);
+    container.querySelectorAll('.calendar__day:not(.calendar__day--disabled):not(.calendar__day--past):not(.calendar__day--empty)').forEach(day => {
+      day.addEventListener('click', () => {
+        this.selectBookingDate(day.dataset.date);
       });
     });
 
     container.querySelectorAll('.calendar__nav').forEach(btn => {
-      btn.addEventListener('click', (e) => {
+      btn.addEventListener('click', () => {
         if (btn.disabled) return;
-        const action = e.target.dataset.action;
+        const action = btn.dataset.action;
         let newMonth = month;
         let newYear = year;
 
@@ -306,13 +353,25 @@ const App = {
     if (!slotsEl) return;
 
     // Highlight selected date
-    document.querySelectorAll('.calendar__day').forEach(day => {
+    document.querySelectorAll('#booking-calendar .calendar__day').forEach(day => {
       day.classList.remove('calendar__day--selected');
+      if (day.hasAttribute('aria-pressed')) day.setAttribute('aria-pressed', 'false');
     });
-    document.querySelector(`[data-date="${date}"]`)?.classList.add('calendar__day--selected');
+    const dayEl = document.querySelector(`#booking-calendar [data-date="${date}"]`);
+    dayEl?.classList.add('calendar__day--selected');
+    dayEl?.setAttribute('aria-pressed', 'true');
+
+    // A new date invalidates an earlier time choice
+    const form = document.getElementById('booking-form');
+    if (form) form.hidden = true;
 
     // Show loading state
-    slotsEl.innerHTML = '<p class="text-muted">Зареждане на свободни часове...</p>';
+    slotsEl.innerHTML = '<p class="text-muted slots-loading">Зареждане на свободни часове...</p>';
+
+    // On phones the slots are below the calendar - bring them into view
+    if (window.matchMedia('(max-width: 768px)').matches) {
+      slotsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
 
     // Get available slots from API (already filtered for booked appointments)
     try {
@@ -325,12 +384,27 @@ const App = {
         slotsEl.innerHTML = `<p class="text-muted">${response.data.message}</p>`;
       } else {
         // API error - show message, don't show all slots (prevents double booking)
-        slotsEl.innerHTML = '<p class="text-error">Грешка при зареждане. Моля, опитайте отново.</p>';
+        this.renderSlotsError(slotsEl, date);
       }
     } catch (error) {
       console.error('Error loading slots:', error);
-      slotsEl.innerHTML = '<p class="text-error">Грешка при зареждане. Моля, опитайте отново.</p>';
+      this.renderSlotsError(slotsEl, date);
     }
+  },
+
+  /**
+   * Slots could not be loaded: offer a retry and the phone as a fallback
+   */
+  renderSlotsError(container, date) {
+    container.innerHTML = `
+      <div class="slots-error">
+        <p class="text-error">Не успяхме да заредим свободните часове.</p>
+        <div class="slots-error__actions">
+          <button type="button" class="btn btn--primary" data-retry>Опитайте отново</button>
+          <a href="tel:+359876442777" class="btn btn--ghost">Обадете се: 087 644 2777</a>
+        </div>
+      </div>`;
+    container.querySelector('[data-retry]')?.addEventListener('click', () => this.selectBookingDate(date));
   },
 
   /**
@@ -338,7 +412,7 @@ const App = {
    */
   renderTimeSlots(container, date, slots) {
     if (!slots || slots.length === 0) {
-      container.innerHTML = '<p class="text-muted">Няма свободни часове за тази дата</p>';
+      container.innerHTML = '<p class="text-muted">Няма свободни часове за тази дата. Изберете друг ден или се обадете на <a href="tel:+359876442777">087 644 2777</a>.</p>';
       return;
     }
 
@@ -346,7 +420,7 @@ const App = {
     
     slots.forEach(slot => {
       const time = typeof slot === 'string' ? slot : slot.time;
-      html += `<button class="time-slot" data-time="${time}">${Utils.formatTime(time)}</button>`;
+      html += `<button type="button" class="time-slot" data-time="${time}" aria-pressed="false">${Utils.formatTime(time)}</button>`;
     });
     
     html += '</div>';
@@ -354,9 +428,8 @@ const App = {
 
     // Add click handlers
     container.querySelectorAll('.time-slot').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const time = e.target.dataset.time;
-        this.selectTimeSlot(date, time);
+      btn.addEventListener('click', () => {
+        this.selectTimeSlot(date, btn.dataset.time);
       });
     });
   },
@@ -368,8 +441,11 @@ const App = {
     // Highlight selected slot
     document.querySelectorAll('.time-slot').forEach(slot => {
       slot.classList.remove('time-slot--selected');
+      slot.setAttribute('aria-pressed', 'false');
     });
-    document.querySelector(`[data-time="${time}"]`)?.classList.add('time-slot--selected');
+    const slotEl = document.querySelector(`.time-slot[data-time="${time}"]`);
+    slotEl?.classList.add('time-slot--selected');
+    slotEl?.setAttribute('aria-pressed', 'true');
 
     // Show booking form
     const form = document.getElementById('booking-form');
@@ -423,7 +499,8 @@ const App = {
 
     const bookingData = {
       patientName: formData.get('patientName'),
-      patientPhone: formData.get('patientPhone'),
+      // "0888-123-456" / "(0888) 123 456" -> "0888 123 456" (the format the backend already accepts)
+      patientPhone: String(formData.get('patientPhone') || '').replace(/[-().]/g, ' ').replace(/\s+/g, ' ').trim(),
       patientEmail: email,
       reason: formData.get('reason') || '',
       date: form.dataset.date,
@@ -442,10 +519,14 @@ const App = {
     }
 
     // Validate phone
+    const phoneInput = document.getElementById('patient-phone');
     if (!Utils.validatePhone(bookingData.patientPhone)) {
-      Utils.showToast('Невалиден телефонен номер', 'error');
+      Utils.showToast('Невалиден телефонен номер. Пример: 0888 123 456', 'error');
+      phoneInput?.setAttribute('aria-invalid', 'true');
+      phoneInput?.focus();
       return;
     }
+    phoneInput?.removeAttribute('aria-invalid');
 
     // Require at least one notification channel
     if (notify.length === 0) {
@@ -498,6 +579,12 @@ const App = {
       return;
     }
     
+    const esc = Utils.escapeHtml;
+    const channels = bookingData.notify || [];
+    const channelText = channels.includes('sms') && channels.includes('email')
+      ? 'SMS и имейл'
+      : (channels.includes('email') ? 'имейл' : 'SMS');
+
     // Format date nicely
     const dateObj = new Date(bookingData.date);
     const formattedDate = dateObj.toLocaleDateString('bg-BG', { 
@@ -520,21 +607,21 @@ const App = {
           </div>
           <div class="booking-confirmation__row">
             <span class="label">Час:</span>
-            <span class="value">${bookingData.startTime}</span>
+            <span class="value">${esc(Utils.formatTime(bookingData.startTime))}</span>
           </div>
           <div class="booking-confirmation__row">
             <span class="label">Име:</span>
-            <span class="value">${bookingData.patientName}</span>
+            <span class="value">${esc(bookingData.patientName)}</span>
           </div>
           <div class="booking-confirmation__row">
             <span class="label">Телефон:</span>
-            <span class="value">${bookingData.patientPhone}</span>
+            <span class="value">${esc(bookingData.patientPhone)}</span>
           </div>
         </div>
         
         <div class="booking-confirmation__note">
-          <p><strong>Ще получите SMS</strong> когато докторът потвърди вашия час.</p>
-          <p>Ако не получите отговор до края на деня, ще се свържем с вас по телефона.</p>
+          <p><strong>Ще получите ${channelText}</strong>, когато докторът потвърди Вашия час.</p>
+          <p>Ако не получите отговор до края на работния ден, ще се свържем с Вас по телефона. При въпроси: <a href="tel:+359876442777">087 644 2777</a>.</p>
         </div>
         
         <a href="#/" class="btn btn--primary btn--lg">
@@ -542,6 +629,17 @@ const App = {
         </a>
       </div>
     `;
+
+    // Old validation errors no longer apply
+    document.getElementById('toast-container')?.replaceChildren();
+
+    // The form was far down the page: show the result from the top and announce it
+    window.scrollTo(0, 0);
+    const heading = container.querySelector('h2');
+    if (heading) {
+      heading.setAttribute('tabindex', '-1');
+      heading.focus({ preventScroll: true });
+    }
   },
 
   /**

@@ -200,6 +200,11 @@ const Utils = {
     const toast = document.createElement('div');
     toast.className = `toast toast--${type}`;
     toast.textContent = message;
+    // Errors need time to be read, and are announced right away
+    if (type === 'error') {
+      toast.setAttribute('role', 'alert');
+      duration = Math.max(duration, 6000);
+    }
     
     container.appendChild(toast);
     
