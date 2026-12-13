@@ -688,6 +688,22 @@ const Calendar = {
       });
     });
 
+    // Monday-first date picker
+    document.getElementById('event-date-toggle')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const popup = document.getElementById('event-date-picker');
+      if (!popup.hidden) { popup.hidden = true; return; }
+      const value = document.querySelector('#event-form input[name="date"]').value || this.getToday();
+      const [y, m] = value.split('-').map(Number);
+      this.renderDatePicker(y, m - 1);
+      popup.hidden = false;
+    });
+    document.getElementById('event-date-picker')?.addEventListener('click', (e) => e.stopPropagation());
+    document.addEventListener('click', () => {
+      const popup = document.getElementById('event-date-picker');
+      if (popup) popup.hidden = true;
+    });
+
     // Duration chips -> select (one tap instead of opening a dropdown)
     document.querySelectorAll('#duration-chips .quick-chip').forEach(chip => {
       chip.addEventListener('click', () => {
@@ -2537,7 +2553,12 @@ const Calendar = {
             <div class="event-form__row">
               <div class="form-group">
                 <label>Дата *</label>
-                <input type="date" name="date" required>
+                <!-- Own picker: the browser's date popup may start the week on Sunday -->
+                <input type="hidden" name="date">
+                <div class="appt-date">
+                  <button type="button" class="appt-date__toggle" id="event-date-toggle">Изберете дата</button>
+                  <div class="appt-date__popup" id="event-date-picker" hidden></div>
+                </div>
               </div>
               <div class="form-group">
                 <label>Час *</label>
@@ -2908,6 +2929,69 @@ const Calendar = {
   },
 
   /**
+   * Render the appointment-form date picker (week starts on Monday)
+   */
+  renderDatePicker(year, month) {
+    const popup = document.getElementById('event-date-picker');
+    const input = document.querySelector('#event-form input[name="date"]');
+    if (!popup || !input) return;
+    const months = ['Януари', 'Февруари', 'Март', 'Април', 'Май', 'Юни',
+                    'Юли', 'Август', 'Септември', 'Октомври', 'Ноември', 'Декември'];
+    const first = new Date(year, month, 1);
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const offset = (first.getDay() + 6) % 7; // Monday = 0
+    const today = this.getToday();
+
+    let cells = '';
+    for (let i = 0; i < offset; i++) cells += '<span></span>';
+    for (let d = 1; d <= daysInMonth; d++) {
+      const date = this.formatDate(new Date(year, month, d));
+      const dow = (offset + d - 1) % 7;
+      const cls = ['appt-date__day',
+        dow >= 5 ? 'appt-date__day--weekend' : '',
+        date === today ? 'appt-date__day--today' : '',
+        date === input.value ? 'appt-date__day--selected' : ''].filter(Boolean).join(' ');
+      cells += `<button type="button" class="${cls}" data-date="${date}">${d}</button>`;
+    }
+
+    popup.innerHTML = `
+      <div class="appt-date__header">
+        <button type="button" class="appt-date__nav" data-dir="-1" title="Предишен месец">◀</button>
+        <span>${months[month]} ${year}</span>
+        <button type="button" class="appt-date__nav" data-dir="1" title="Следващ месец">▶</button>
+      </div>
+      <div class="appt-date__weekdays"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Нд</span></div>
+      <div class="appt-date__grid">${cells}</div>
+    `;
+    popup.querySelectorAll('.appt-date__nav').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const next = new Date(year, month + Number(btn.dataset.dir), 1);
+        this.renderDatePicker(next.getFullYear(), next.getMonth());
+      });
+    });
+    popup.querySelectorAll('.appt-date__day').forEach(btn => {
+      btn.addEventListener('click', () => {
+        input.value = btn.dataset.date;
+        popup.hidden = true;
+        this.updateDateToggle();
+      });
+    });
+  },
+
+  /**
+   * Show the selected date as "Пн, 14.12.2026" on the picker button
+   */
+  updateDateToggle() {
+    const toggle = document.getElementById('event-date-toggle');
+    const value = document.querySelector('#event-form input[name="date"]')?.value;
+    if (!toggle) return;
+    if (!value) { toggle.textContent = 'Изберете дата'; return; }
+    const [y, m, d] = value.split('-').map(Number);
+    const dayName = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'][new Date(y, m - 1, d).getDay()];
+    toggle.textContent = `📅 ${dayName}, ${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}.${y}`;
+  },
+
+  /**
    * Highlight the duration chip that matches the selected duration
    */
   syncDurationChips() {
@@ -3086,6 +3170,10 @@ const Calendar = {
       }
     }
     
+    this.updateDateToggle();
+    const datePopup = document.getElementById('event-date-picker');
+    if (datePopup) datePopup.hidden = true;
+
     // Quick actions only make sense for an existing appointment
     const quickActions = document.getElementById('event-quick-actions');
     if (quickActions) quickActions.hidden = !event;
@@ -3170,6 +3258,11 @@ const Calendar = {
     console.log('Submitting event data:', data);
     console.log('colorId from form:', formData.get('colorId'));
     
+    if (!data.date) {
+      Utils.showToast('Изберете дата', 'warning');
+      return;
+    }
+
     const submitBtn = document.getElementById('event-submit-btn');
     submitBtn.disabled = true;
     submitBtn.textContent = 'Запазване...';
