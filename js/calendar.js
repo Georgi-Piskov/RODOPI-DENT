@@ -24,6 +24,9 @@ const Calendar = {
   // Pixels per hour for time grid
   hourHeight: 60,
 
+  // One-tap procedure suggestions in the appointment form
+  commonProcedures: ['Преглед', 'Обтурация', 'Кореново лечение', 'Екстракция', 'Почистване', 'Контролен преглед'],
+
   /**
    * Initialize the calendar module
    */
@@ -39,10 +42,10 @@ const Calendar = {
   /**
    * Render the full calendar view
    */
-  async render(container, view = 'week') {
+  async render(container, view = null) {
     if (!container) return;
     
-    this.currentView = view;
+    this.currentView = view || this.getSavedView();
     this.container = container;
     
     // Initialize mobile start day for week view
@@ -65,16 +68,73 @@ const Calendar = {
     `;
     
     this.setupEventListeners();
-    // Load current view events FIRST (needed for conflict detection)
-    await this.loadEvents();
-    // Load pending events (all future pending)
-    await this.loadPendingEvents();
-    // Load callback events (marked with 🔔)
-    await this.loadCallbackEvents();
-    // Now update sections (this.events is populated)
+    // Load the visible range and the 90-day "future" range in parallel
+    // (pending + callback lists share one request instead of two).
+    await Promise.all([this.loadEvents(), this.loadFutureEvents()]);
+    this.renderView();
     this.updatePendingRequestsSection();
     this.updateCallbackSection();
+  },
+
+  /**
+   * Restore the last used view (day/week/month) - falls back to week
+   */
+  getSavedView() {
+    const saved = Utils.storage.get('rodopi_calendar_view');
+    return ['day', 'week', 'month'].includes(saved) ? saved : 'week';
+  },
+
+  /**
+   * Load all events for the next 90 days once and derive the pending and
+   * callback lists from it (previously two identical requests).
+   */
+  async loadFutureEvents() {
+    try {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const futureDate = new Date(today);
+      futureDate.setDate(today.getDate() + 90);
+
+      const response = await API.getCalendarEvents({
+        startDate: today.toISOString(),
+        endDate: futureDate.toISOString(),
+        view: 'month'
+      });
+      const events = (response.success && response.data?.events) ? response.data.events : [];
+      this.allFutureEvents = events;
+      this.pendingEvents = events.filter(e => this.isPendingEvent(e));
+      this.callbackEvents = events.filter(e => this.isCallbackEvent(e));
+    } catch (error) {
+      console.error('Error loading future events:', error);
+      this.allFutureEvents = [];
+      this.pendingEvents = [];
+      this.callbackEvents = [];
+    }
+  },
+
+  isPendingEvent(e) {
+    if (e.status === 'pending') return true;
+    const title = e.title || '';
+    const description = (e.description || '').toLowerCase();
+    return title.startsWith('⏳') ||
+           description.includes('статус: чакащ') ||
+           description.includes('status: pending');
+  },
+
+  isCallbackEvent(e) {
+    const title = e.title || '';
+    const description = (e.description || '').toLowerCase();
+    return title.startsWith('🔔') || description.includes('статус: за обаждане');
+  },
+
+  /**
+   * Reload everything after an action (view + pending + callback lists)
+   */
+  async refreshAll() {
+    await Promise.all([this.loadEvents(), this.loadFutureEvents()]);
     this.renderView();
+    this.updatePendingRequestsSection();
+    this.updateCallbackSection();
   },
 
   /**
@@ -91,16 +151,10 @@ const Calendar = {
           <button class="calendar-view__today-btn" id="cal-today">Днес</button>
           <button class="calendar-view__nav-btn" id="cal-next" title="Напред">▶</button>
           
-          <div class="view-selector">
-            <button class="view-selector__btn" id="view-selector-btn">
-              <span id="current-view-label">${this.getViewLabel()}</span>
-              <span>▼</span>
-            </button>
-            <div class="view-selector__dropdown" id="view-dropdown">
-              <button class="view-selector__option ${this.currentView === 'day' ? 'active' : ''}" data-view="day">Ден</button>
-              <button class="view-selector__option ${this.currentView === 'week' ? 'active' : ''}" data-view="week">Седмица</button>
-              <button class="view-selector__option ${this.currentView === 'month' ? 'active' : ''}" data-view="month">Месец</button>
-            </div>
+          <div class="view-switch" role="tablist" aria-label="Изглед">
+            <button type="button" class="view-switch__btn ${this.currentView === 'day' ? 'active' : ''}" data-view="day">Ден</button>
+            <button type="button" class="view-switch__btn ${this.currentView === 'week' ? 'active' : ''}" data-view="week">Седмица</button>
+            <button type="button" class="view-switch__btn ${this.currentView === 'month' ? 'active' : ''}" data-view="month">Месец</button>
           </div>
           
           <!-- Quick block buttons -->
@@ -187,11 +241,10 @@ const Calendar = {
       viewDropdown.classList.toggle('open');
     });
     
-    document.querySelectorAll('.view-selector__option').forEach(btn => {
+    // One tap view switch (was a dropdown = two taps)
+    document.querySelectorAll('.view-switch__btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const newView = btn.dataset.view;
-        this.changeView(newView);
-        viewDropdown.classList.remove('open');
+        if (btn.dataset.view !== this.currentView) this.changeView(btn.dataset.view);
       });
     });
     
@@ -635,6 +688,39 @@ const Calendar = {
       });
     });
 
+    // Duration chips -> select (one tap instead of opening a dropdown)
+    document.querySelectorAll('#duration-chips .quick-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const form = document.getElementById('event-form');
+        form.duration.value = chip.dataset.duration;
+        this.syncDurationChips();
+      });
+    });
+    document.querySelector('#event-form select[name="duration"]')?.addEventListener('change', () => this.syncDurationChips());
+
+    // Procedure chips -> fill the procedure field
+    document.querySelectorAll('#procedure-chips .quick-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const input = document.querySelector('#event-form input[name="procedure"]');
+        input.value = chip.dataset.procedure;
+        document.querySelectorAll('#procedure-chips .quick-chip').forEach(c => c.classList.toggle('active', c === chip));
+      });
+    });
+
+    // Quick actions for an existing appointment
+    document.getElementById('event-qa-call')?.addEventListener('click', (e) => {
+      const phone = document.querySelector('#event-form input[name="patientPhone"]').value.trim();
+      if (!phone) {
+        e.preventDefault();
+        Utils.showToast('Няма телефон за този пациент', 'warning');
+      } else {
+        e.currentTarget.href = `tel:${phone.replace(/\s/g, '')}`;
+      }
+    });
+    document.getElementById('event-qa-complete')?.addEventListener('click', () => this.quickComplete());
+    document.getElementById('event-qa-income')?.addEventListener('click', () => this.quickIncome());
+    document.getElementById('event-qa-next')?.addEventListener('click', () => this.quickNextAppointment());
+
     // Auto-switch color when status changes
     const statusSelect = document.querySelector('#event-form select[name="status"]');
     if (statusSelect) {
@@ -729,6 +815,8 @@ const Calendar = {
     
     if (this.currentView === 'day') {
       d.setDate(d.getDate() + direction);
+      // Skip weekends in day view - the clinic does not work then
+      while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + direction);
     } else if (this.currentView === 'week') {
       d.setDate(d.getDate() + (direction * 7));
       // Reset mobile start day when changing weeks
@@ -737,9 +825,7 @@ const Calendar = {
       d.setMonth(d.getMonth() + direction);
     }
     
-    await this.loadEvents();
-    this.renderView();
-    this.updateTitle();
+    await this.reloadView();
   },
 
   /**
@@ -749,9 +835,7 @@ const Calendar = {
     this.currentDate = new Date();
     // Reset mobile start day to center on today
     this.resetMobileStartDay();
-    await this.loadEvents();
-    this.renderView();
-    this.updateTitle();
+    await this.reloadView();
   },
 
   /**
@@ -759,16 +843,30 @@ const Calendar = {
    */
   async changeView(view) {
     this.currentView = view;
+    Utils.storage.set('rodopi_calendar_view', view);
     
     // Update active state
-    document.querySelectorAll('.view-selector__option').forEach(btn => {
+    document.querySelectorAll('.view-selector__option, .view-switch__btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.view === view);
     });
-    document.getElementById('current-view-label').textContent = this.getViewLabel();
+    const label = document.getElementById('current-view-label');
+    if (label) label.textContent = this.getViewLabel();
     
-    await this.loadEvents();
-    this.renderView();
+    await this.reloadView();
+  },
+
+  /**
+   * Update the title at once, dim the grid while loading, then render.
+   * Rapid ◀ ▶ clicks only render the response of the last click.
+   */
+  async reloadView() {
     this.updateTitle();
+    const body = document.getElementById('calendar-body');
+    body?.classList.add('calendar-view__body--loading');
+    const isLatest = await this.loadEvents();
+    if (!isLatest) return;
+    body?.classList.remove('calendar-view__body--loading');
+    this.renderView();
   },
 
   /**
@@ -782,125 +880,38 @@ const Calendar = {
   },
 
   /**
-   * Load pending events (all future events with ⏳ prefix)
-   */
-  async loadPendingEvents() {
-    try {
-      // Get events for the next 90 days to find pending requests
-      const today = new Date();
-      const futureDate = new Date();
-      futureDate.setDate(today.getDate() + 90);
-      
-      const response = await API.getCalendarEvents({
-        startDate: today.toISOString(),
-        endDate: futureDate.toISOString(),
-        view: 'month'
-      });
-      
-      if (response.success && response.data?.events) {
-        // Store ALL events for conflict detection
-        this.allFutureEvents = response.data.events;
-        
-        // Filter only pending events
-        this.pendingEvents = response.data.events.filter(e => {
-          // Primary: use parsed status from backend
-          if (e.status === 'pending') return true;
-          // Fallback: detect from title/description
-          const title = e.title || '';
-          const description = e.description || '';
-          return title.startsWith('⏳') || 
-                 description.toLowerCase().includes('статус: чакащ') ||
-                 description.toLowerCase().includes('status: pending');
-        });
-      } else {
-        this.pendingEvents = [];
-        this.allFutureEvents = [];
-      }
-    } catch (error) {
-      console.error('Error loading pending events:', error);
-      this.pendingEvents = [];
-      this.allFutureEvents = [];
-    }
-  },
-
-  /**
-   * Load callback events (for phone callbacks)
-   */
-  async loadCallbackEvents() {
-    try {
-      // Get events for the next 90 days to find callback requests
-      const today = new Date();
-      const futureDate = new Date();
-      futureDate.setDate(today.getDate() + 90);
-      
-      const response = await API.getCalendarEvents({
-        startDate: today.toISOString(),
-        endDate: futureDate.toISOString(),
-        view: 'month'
-      });
-      
-      if (response.success && response.data?.events) {
-        // Filter only callback events (marked with 🔔)
-        this.callbackEvents = response.data.events.filter(e => {
-          const title = e.title || '';
-          const description = e.description || '';
-          return title.startsWith('🔔') || 
-                 description.toLowerCase().includes('статус: за обаждане');
-        });
-      } else {
-        this.callbackEvents = [];
-      }
-    } catch (error) {
-      console.error('Error loading callback events:', error);
-      this.callbackEvents = [];
-    }
-  },
-
-  /**
    * Load events from API
    */
   async loadEvents() {
     const body = document.getElementById('calendar-body');
-    if (!body) return;
+    if (!body) return false;
     
     this.isLoading = true;
+    const mySeq = this._loadSeq = (this._loadSeq || 0) + 1;
     
     const { startDate, endDate } = this.getDateRange();
     
+    let events = [];
     try {
       const response = await API.getCalendarEvents({
         startDate: startDate.toISOString(),
         endDate: endDate.toISOString(),
         view: this.currentView
       });
-      
-      // DEBUG: Log the API response to see structure
-      console.log('=== CALENDAR DEBUG ===');
-      console.log('API Response:', response);
-      if (response.data?.events?.[0]) {
-        const sample = response.data.events[0];
-        console.log('First event:', {
-          title: sample.title || sample.patientName,
-          date: sample.date,
-          startTime: sample.startTime,
-          endTime: sample.endTime,
-          rawEvent: sample
-        });
-      }
-      console.log('=== END DEBUG ===');
-      
       if (response.success && response.data?.events) {
-        this.events = response.data.events;
+        events = response.data.events;
       } else {
-        this.events = [];
         console.warn('Failed to load calendar events:', response.error);
       }
     } catch (error) {
       console.error('Error loading calendar events:', error);
-      this.events = [];
     }
-    
+
+    // A newer load started meanwhile (e.g. fast ◀ ▶ clicks) - drop this one
+    if (mySeq !== this._loadSeq) return false;
+    this.events = events;
     this.isLoading = false;
+    return true;
   },
 
   /**
@@ -1156,7 +1167,7 @@ const Calendar = {
           <div class="week-view__corner"></div>
           ${displayDays.map(wd => `
             <div class="week-view__day-header ${wd.isToday ? 'week-view__day-header--today' : ''} ${wd.isWeekend ? 'week-view__day-header--weekend' : ''}">
-              <span class="week-view__day-name">${wd.day}</span>
+              <span class="week-view__day-name" data-date="${wd.date}" title="Отвори деня">${wd.day}</span>
               <span class="week-view__day-num" data-date="${wd.date}" title="Натисни за блокиране">${wd.dayNum}</span>
             </div>
           `).join('')}
@@ -1517,7 +1528,10 @@ const Calendar = {
         if (!isDragging && this.selectedSlots.length === 0) {
           const date = slot.dataset.date;
           const hour = slot.dataset.hour;
-          this.openEventModal(null, date, hour);
+          // Lower half of the hour cell = HH:30 (saves changing the time by hand)
+          const rect = slot.getBoundingClientRect();
+          const minute = rect.height && (e.clientY - rect.top) >= rect.height / 2 ? 30 : 0;
+          this.openEventModal(null, date, hour, minute);
         }
       });
     });
@@ -1542,11 +1556,11 @@ const Calendar = {
       });
     });
     
-    // Click on month day to switch to day view
+    // Tap on a month day opens that day (was double click - hard on a tablet)
     document.querySelectorAll('.month-grid__day').forEach(day => {
-      day.addEventListener('dblclick', (e) => {
-        const date = day.dataset.date;
-        this.currentDate = new Date(date);
+      day.addEventListener('click', () => {
+        const [y, m, dd] = day.dataset.date.split('-').map(Number);
+        this.currentDate = new Date(y, m - 1, dd);
         this.changeView('day');
       });
     });
@@ -1559,6 +1573,17 @@ const Calendar = {
         if (!dayCell || dayCell.classList.contains('month-grid__day--other-month')) return;
         const date = dayCell.dataset.date;
         if (date) this.showDayBlockPopup(date, numEl);
+      });
+    });
+
+    // Tap on a weekday name in week view → open that day
+    document.querySelectorAll('.week-view__day-name').forEach(nameEl => {
+      nameEl.addEventListener('click', () => {
+        const date = nameEl.dataset.date;
+        if (!date) return;
+        const [y, m, dd] = date.split('-').map(Number);
+        this.currentDate = new Date(y, m - 1, dd);
+        this.changeView('day');
       });
     });
 
@@ -1577,7 +1602,8 @@ const Calendar = {
         e.stopPropagation();
         if (event.classList.contains('month-event--more')) {
           const date = event.closest('.month-grid__day').dataset.date;
-          this.currentDate = new Date(date);
+          const [y, m, dd] = date.split('-').map(Number);
+          this.currentDate = new Date(y, m - 1, dd);
           this.changeView('day');
         } else {
           const eventId = event.dataset.eventId;
@@ -1698,7 +1724,7 @@ const Calendar = {
     
     const html = callbackEvents.map(event => {
       const patientName = (event.title || '').replace('🔔 ', '').replace('🔔', '').trim();
-      const dateStr = Utils.formatDate(event.date, 'dd.mm.yyyy');
+      const dateStr = Utils.formatPatientDate(event.date);
       const dayName = ['Нед', 'Пон', 'Вто', 'Сря', 'Чет', 'Пет', 'Съб'][new Date(event.date).getDay()];
       
       // Extract phone from description
@@ -1780,7 +1806,7 @@ const Calendar = {
     
     const html = pendingEvents.map(event => {
       const patientName = (event.title || '').replace('⏳ ', '').replace('⏳', '');
-      const dateStr = Utils.formatDate(event.date, 'dd.mm.yyyy');
+      const dateStr = Utils.formatPatientDate(event.date);
       const dayName = ['Нед', 'Пон', 'Вто', 'Сря', 'Чет', 'Пет', 'Съб'][new Date(event.date).getDay()];
       
       // Extract phone from description
@@ -1860,7 +1886,7 @@ const Calendar = {
             <span class="pending-request-card__datetime">
               📅 ${dayName}, ${dateStr} в ${event.startTime}
             </span>
-            ${phone ? `<span class="pending-request-card__phone">📞 ${this.esc(phone)}</span>` : ''}
+            ${phone ? `<a href="tel:${this.esc(phone)}" class="pending-request-card__phone">📞 ${this.esc(phone)}</a>` : ''}
             ${reason ? `<span class="pending-request-card__reason">📋 ${this.esc(reason)}</span>` : ''}
             ${conflictWarning}
           </div>
@@ -1909,7 +1935,7 @@ const Calendar = {
     if (!event) return;
     
     const patientName = event.title.replace('⏳ ', '').replace('⏳', '');
-    const dateStr = Utils.formatDate(event.date, 'dd.mm.yyyy');
+    const dateStr = Utils.formatPatientDate(event.date);
     const dayName = ['Неделя', 'Понеделник', 'Вторник', 'Сряда', 'Четвъртък', 'Петък', 'Събота'][new Date(event.date).getDay()];
     
     // Create custom duration modal
@@ -2490,6 +2516,12 @@ const Calendar = {
             <h2 class="event-modal__title" id="event-modal-title">Нов час</h2>
             <button class="event-modal__close">&times;</button>
           </div>
+          <div class="event-quick-actions" id="event-quick-actions" hidden>
+            <a class="event-quick-actions__btn" id="event-qa-call" href="#">📞 Обади се</a>
+            <button type="button" class="event-quick-actions__btn event-quick-actions__btn--done" id="event-qa-complete">✅ Завършен</button>
+            <button type="button" class="event-quick-actions__btn event-quick-actions__btn--money" id="event-qa-income">💰 Приход</button>
+            <button type="button" class="event-quick-actions__btn" id="event-qa-next">📅 Следващ час</button>
+          </div>
           <form id="event-form" class="event-form">
             <div class="form-group event-form__row--full">
               <label>Име на пациент *</label>
@@ -2567,6 +2599,12 @@ const Calendar = {
                   <option value="150">2 часа и 30 мин</option>
                   <option value="180">3 часа</option>
                 </select>
+                <div class="quick-chips" id="duration-chips">
+                  <button type="button" class="quick-chip" data-duration="30">30м</button>
+                  <button type="button" class="quick-chip" data-duration="45">45м</button>
+                  <button type="button" class="quick-chip" data-duration="60">1ч</button>
+                  <button type="button" class="quick-chip" data-duration="90">1ч30</button>
+                </div>
               </div>
               <div class="form-group">
                 <label>Статус</label>
@@ -2594,6 +2632,9 @@ const Calendar = {
             <div class="form-group event-form__row--full">
               <label>Процедура</label>
               <input type="text" name="procedure" placeholder="Преглед, избелване, лечение...">
+              <div class="quick-chips" id="procedure-chips">
+                ${this.commonProcedures.map(p => `<button type="button" class="quick-chip" data-procedure="${p}">${p}</button>`).join('')}
+              </div>
             </div>
             <div class="form-group event-form__row--full">
               <label>Бележки</label>
@@ -2782,6 +2823,21 @@ const Calendar = {
   },
 
   /**
+   * "New appointment" button shown for the selected patient in the search
+   */
+  patientNewAppointmentButton() {
+    return `<button type="button" class="btn btn--success patient-search__new" id="patient-search-new">➕ Нов час за този пациент</button>`;
+  },
+
+  bindPatientNewAppointmentButton() {
+    document.getElementById('patient-search-new')?.addEventListener('click', () => {
+      const p = this._selectedPatient || {};
+      this.closePatientSearch();
+      this.openEventModal(null, null, null, 0, { patientName: p.name || '', patientPhone: p.phone || '' });
+    });
+  },
+
+  /**
    * Render patient search results list
    */
   renderPatientSearchResults(appointments, query) {
@@ -2789,7 +2845,9 @@ const Calendar = {
     if (!resultsEl) return;
 
     if (!appointments.length) {
-      resultsEl.innerHTML = `<p class="patient-search__hint">❌ Няма намерени часове за "${query}".</p>`;
+      resultsEl.innerHTML = this.patientNewAppointmentButton() +
+        `<p class="patient-search__hint">❌ Няма намерени часове за "${this.esc(query)}".</p>`;
+      this.bindPatientNewAppointmentButton();
       return;
     }
 
@@ -2818,7 +2876,8 @@ const Calendar = {
       `;
     };
 
-    let html = `<p class="patient-search__count">Намерени: ${appointments.length} (${upcoming.length} предстоящи, ${past.length} минали)</p>`;
+    let html = this.patientNewAppointmentButton() +
+      `<p class="patient-search__count">Намерени: ${appointments.length} (${upcoming.length} предстоящи, ${past.length} минали)</p>`;
     if (upcoming.length) {
       html += `<h3 class="patient-search__section-title">Предстоящи</h3>`;
       html += upcoming.map(formatRow).join('');
@@ -2828,6 +2887,7 @@ const Calendar = {
       html += past.map(formatRow).join('');
     }
     resultsEl.innerHTML = html;
+    this.bindPatientNewAppointmentButton();
 
     // Wire up click → navigate to that date and open edit modal
     resultsEl.querySelectorAll('.patient-search__row').forEach(btn => {
@@ -2840,9 +2900,7 @@ const Calendar = {
         if (date) {
           const [yy, mm, dd] = date.split('-').map(Number);
           this.currentDate = new Date(yy, mm - 1, dd);
-          this.currentView = 'day';
-          await this.renderView();
-          await this.loadEvents();
+          await this.changeView('day');
         }
         this.openEventModal(appt);
       });
@@ -2850,9 +2908,69 @@ const Calendar = {
   },
 
   /**
-   * Open event modal
+   * Highlight the duration chip that matches the selected duration
    */
-  openEventModal(event = null, date = null, hour = null) {
+  syncDurationChips() {
+    const value = document.querySelector('#event-form select[name="duration"]')?.value;
+    document.querySelectorAll('#duration-chips .quick-chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.duration === value);
+    });
+  },
+
+  /**
+   * Mark the open appointment as completed and save in one tap
+   */
+  quickComplete() {
+    const form = document.getElementById('event-form');
+    if (!form?.eventId.value) return;
+    form.status.value = 'completed';
+    form.status.dispatchEvent(new Event('change'));
+    form.requestSubmit();
+  },
+
+  /**
+   * Go to "Работен ден" with the income form already open for this patient
+   */
+  quickIncome() {
+    const form = document.getElementById('event-form');
+    const params = new URLSearchParams({
+      date: form.date.value,
+      income: '1',
+      event: form.eventId.value,
+      name: form.patientName.value.trim(),
+      phone: form.patientPhone.value.trim()
+    });
+    this.closeEventModal();
+    Router.navigate(`/admin/workday?${params.toString()}`);
+  },
+
+  /**
+   * Open a new appointment for the same patient one week later
+   */
+  quickNextAppointment() {
+    const form = document.getElementById('event-form');
+    const [y, m, d] = form.date.value.split('-').map(Number);
+    const next = new Date(y, m - 1, d + 7);
+    const prefill = {
+      patientName: form.patientName.value.trim(),
+      patientPhone: form.patientPhone.value.trim(),
+      procedure: form.procedure.value.trim(),
+      duration: form.duration.value
+    };
+    const [hh, mm] = (form.startTime.value || '09:00').split(':').map(Number);
+    this.openEventModal(null, this.formatDate(next), hh, mm, prefill);
+    Utils.showToast('Изберете дата и час за следващото посещение', 'info');
+  },
+
+  /**
+   * Open event modal
+   * @param {Object|null} event - existing event to edit
+   * @param {string|null} date - YYYY-MM-DD for a new event
+   * @param {number|null} hour - start hour for a new event
+   * @param {number} minute - start minute for a new event
+   * @param {Object|null} prefill - patientName, patientPhone, procedure, duration
+   */
+  openEventModal(event = null, date = null, hour = null, minute = 0, prefill = null) {
     const modal = document.getElementById('event-modal');
     const form = document.getElementById('event-form');
     const title = document.getElementById('event-modal-title');
@@ -2951,8 +3069,16 @@ const Calendar = {
       deleteBtn.hidden = true;
       
       form.date.value = date || this.formatDate(this.currentDate);
-      form.startTime.value = hour ? `${String(hour).padStart(2, '0')}:00` : '09:00';
+      form.startTime.value = hour ? `${String(hour).padStart(2, '0')}:${String(minute || 0).padStart(2, '0')}` : '09:00';
+      if (!form.startTime.value) form.startTime.value = '09:00';
       form.eventId.value = '';
+
+      if (prefill) {
+        form.patientName.value = prefill.patientName || '';
+        form.patientPhone.value = prefill.patientPhone || '';
+        form.procedure.value = prefill.procedure || '';
+        if (prefill.duration) form.duration.value = prefill.duration;
+      }
 
       // Default reminder OFF for admin-created events (doctor opts in per case)
       if (form.sendReminder) {
@@ -2960,8 +3086,18 @@ const Calendar = {
       }
     }
     
+    // Quick actions only make sense for an existing appointment
+    const quickActions = document.getElementById('event-quick-actions');
+    if (quickActions) quickActions.hidden = !event;
+    document.querySelectorAll('#procedure-chips .quick-chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.procedure === form.procedure.value);
+    });
+    this.syncDurationChips();
+
     modal.hidden = false;
-    form.patientName.focus();
+    // Focus the name only for a blank new appointment (avoids the phone
+    // keyboard popping up when the doctor just opens a booking to look at it)
+    if (!event && !form.patientName.value) form.patientName.focus();
   },
 
   /**
